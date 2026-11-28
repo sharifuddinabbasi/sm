@@ -1534,8 +1534,8 @@
         function startPresenceHeartbeat() {}
 
         // ================= PUSH NOTIFICATION REGISTRATION =================
-        // Web Push public key of the sindhi-message project
-        const CHAT_VAPID_KEY = "BCt-sIha4LK3TnOMb5QZrrxuIKOHTZWOUNxBABYqLnqg37WC5geItxvpO6OWqp1f7-ZCSrjQqdk-fdOKEXxDVjc";
+        // Web Push public key of the sindhi-world-book project (the Apps Script sends push from there)
+        const PUSH_VAPID_KEY = "BIzEz16losQI06LKI5ZVl4l3eWpvj3JrX6yuweJ8ce6sfnlb1y7wSDlk0WhrfGeIyj8HqMuKOuRdSl_vxJpeIgM";
         let pushStarted = false;
         let myProfileToken = null;
         let deviceToken = null;
@@ -1566,10 +1566,10 @@
                 const oldKey = sub && sub.options && sub.options.applicationServerKey;
                 if (oldKey) {
                     const oldKeyText = btoa(String.fromCharCode(...new Uint8Array(oldKey))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-                    if (oldKeyText !== CHAT_VAPID_KEY) await sub.unsubscribe();
+                    if (oldKeyText !== PUSH_VAPID_KEY) await sub.unsubscribe();
                 }
 
-                const token = await m.getToken(m.getMessaging(chatApp), { vapidKey: CHAT_VAPID_KEY, serviceWorkerRegistration: reg });
+                const token = await m.getToken(m.getMessaging(app), { vapidKey: PUSH_VAPID_KEY, serviceWorkerRegistration: reg });
                 if (!token || !currentUserObj || currentUserObj.uid !== uid) return;
                 deviceToken = token;
                 if (token === myProfileToken) return; // already saved, no extra Firebase write
@@ -2140,7 +2140,9 @@
                 }).then(r => r.text()).then(txt => {
                     try {
                         const j = JSON.parse(txt);
-                        if (j.status !== "success" && !peerIsOnline && callState.active && callState.connectedAt === 0) {
+                        const pushSent = j.status === "success" || (j.status === "sent" &&
+                            ((Array.isArray(j.codes) && j.codes.includes(200)) || (Array.isArray(j.results) && j.results.some(x => x && x.code === 200))));
+                        if (!pushSent && !peerIsOnline && callState.active && callState.connectedAt === 0) {
                             document.getElementById('call-status-text').innerText = wl('callUserOffline');
                         }
                     } catch (e) {}
