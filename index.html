@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sindhi Messenger - سنڌي ميسينجر</title>
-    <meta name="theme-color" content="#0F1E3C">
+    <meta name="theme-color" content="#FFFFFF">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,11 +23,7 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--ajrak-cream);
-            background-image:
-                radial-gradient(circle at 100% 50%, transparent 20%, rgba(139, 30, 36, 0.04) 21%, rgba(139, 30, 36, 0.04) 34%, transparent 35%, transparent),
-                radial-gradient(circle at 0% 50%, transparent 20%, rgba(20, 40, 75, 0.04) 21%, rgba(20, 40, 75, 0.04) 34%, transparent 35%, transparent);
-            background-size: 40px 40px;
+            background-color: #FFFFFF;
             color: var(--text-dark);
             min-height: 100dvh;
             display: flex;
@@ -689,6 +685,8 @@
             });
         }
 
+        const ADMIN_EMAIL = "sindhiworldbook@gmail.com";
+
         const DRIVE_URLS = [
             "https://script.google.com/macros/s/AKfycbyQZISldGyttphX2f31WoaxT1Yp0d-os7--AV3IRYFzTe_Z5tEtqYUB5nHaTK941Y1v/exec"
         ];
@@ -818,6 +816,10 @@
                 acceptReqBtn: "Accept",
                 friendReqNotAllowed: "Send a friend request first to chat or call.",
                 friendReqSentMsg: "Friend request sent!",
+                exitAppTitle: "Exit App?",
+                exitAppDesc: "Do you want to exit Sindhi Messenger?",
+                exitYesBtn: "Yes",
+                exitNoBtn: "No",
                 callTag: "❖ SINDHI MESSENGER VOICE CALL ❖",
                 callCalling: "Calling...",
                 callRinging: "Ringing...",
@@ -913,6 +915,10 @@
                 acceptReqBtn: "قبول ڪريو",
                 friendReqNotAllowed: "ڳالهه ٻولهه يا ڪال لاءِ پهرين فرينڊ رڪويسٽ موڪلي قبول ڪريو.",
                 friendReqSentMsg: "فرينڊ رڪويسٽ موڪلي وئي!",
+                exitAppTitle: "ايپ بند ڪجي؟",
+                exitAppDesc: "ڇا توهان سنڌي ميسينجر بند ڪرڻ چاهيو ٿا؟",
+                exitYesBtn: "ها (Yes)",
+                exitNoBtn: "نه (No)",
                 callTag: "❖ سنڌي ميسينجر وائس ڪال ❖",
                 callCalling: "ڪال ملائي پئي وڃي...",
                 callRinging: "گهنٽي وڄي رهي آهي...",
@@ -988,6 +994,7 @@
         let selectedMsgId = null;
         let replyingTo = null;
         let customConfirmResolver = null;
+        let allowAppExit = false;
 
         const ICON_EYE_OPEN = `<svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>`;
         const ICON_EYE_CLOSED = `<svg viewBox="0 0 24 24"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27z"/></svg>`;
@@ -1004,17 +1011,96 @@
             return name ? escapeHTML(name.charAt(0)) : 'S';
         }
 
+        function isAdminAccount() {
+            return Boolean(currentUserObj && (currentUserObj.email || "").trim().toLowerCase() === ADMIN_EMAIL);
+        }
+
+        function isAdminPeer(uid) {
+            if (!uid) return false;
+            const peerDoc = allUsersList.find(x => x.uid === uid);
+            return Boolean(peerDoc && (peerDoc.email || "").trim().toLowerCase() === ADMIN_EMAIL);
+        }
+
         function isPrivateProfile(u) {
             return u && (u.profilePrivacy === "private" || u.isPrivate === true || u.privateProfile === true);
         }
 
         function isMutualFriend(uid) {
             if (!uid || !currentUserObj) return false;
+            if (isAdminAccount() || isAdminPeer(uid)) return true;
             const iHaveThem = Array.isArray(myFriendsList) && myFriendsList.includes(uid);
             const peerDoc = allUsersList.find(x => x.uid === uid);
             const theyHaveMe = Boolean(peerDoc && Array.isArray(peerDoc.friends) && peerDoc.friends.includes(currentUserObj.uid));
             return iHaveThem && theyHaveMe;
         }
+
+        // ================= MOBILE HARDWARE BACK BUTTON HANDLING =================
+        function pushNavState(viewName) {
+            try {
+                history.pushState({ view: viewName, t: Date.now() }, "", "");
+            } catch (e) {}
+        }
+
+        window.addEventListener("load", () => {
+            try {
+                history.replaceState({ view: "screen1" }, "", "");
+                history.pushState({ view: "screen1_guard" }, "", "");
+            } catch (e) {}
+        });
+
+        window.addEventListener("popstate", () => {
+            if (allowAppExit) return;
+
+            // 1. Close full-screen media viewer if open
+            const viewer = document.querySelector(".wa-viewer");
+            if (viewer) {
+                viewer.remove();
+                pushNavState(activeChatFriendUid ? "screen2" : "screen1_guard");
+                return;
+            }
+
+            // 2. Close bottom sheet if open
+            const sheet = document.getElementById("wa-sheet-overlay");
+            if (sheet) {
+                sheet.remove();
+                pushNavState(activeChatFriendUid ? "screen2" : "screen1_guard");
+                return;
+            }
+
+            // 3. Close attachment menu if open
+            const attMenu = document.getElementById("wa-attach-menu");
+            if (attMenu && !attMenu.classList.contains("hidden")) {
+                toggleAttachMenu(false);
+                pushNavState(activeChatFriendUid ? "screen2" : "screen1_guard");
+                return;
+            }
+
+            // 4. Clear message selection if active
+            if (selectedMsgId) {
+                clearMsgSelection();
+                pushNavState(activeChatFriendUid ? "screen2" : "screen1_guard");
+                return;
+            }
+
+            // 5. If in Screen 2 (Chat Conversation View), return to Screen 1 (Friends List)
+            if (activeChatFriendUid) {
+                backToChatFriendsList(true);
+                pushNavState("screen1_guard");
+                return;
+            }
+
+            // 6. On Screen 1 (or Auth Screen): Ask Exit Yes / No
+            showCustomConfirm(wl("exitAppTitle"), wl("exitAppDesc"), wl("exitYesBtn"), wl("exitNoBtn")).then((yes) => {
+                if (yes) {
+                    allowAppExit = true;
+                    try { window.close(); } catch (e) {}
+                    history.go(-2);
+                } else {
+                    pushNavState("screen1_guard");
+                }
+            });
+        });
+        // =========================================================================
 
         window.togglePassVisibility = function(inputId, btnEl) {
             const input = document.getElementById(inputId);
@@ -1036,6 +1122,19 @@
             document.getElementById('custom-alert-desc').innerText = desc || '';
             document.getElementById('custom-alert-btn').innerText = btnLabel || t.alertOkBtn;
             document.getElementById('custom-alert-overlay').classList.remove('hidden');
+        };
+
+        window.showCustomConfirm = function(title, desc, yesLabel, noLabel) {
+            return new Promise((resolve) => {
+                customConfirmResolver = resolve;
+                const cancelBtn = document.getElementById('custom-alert-cancel-btn');
+                cancelBtn.innerText = noLabel || 'No';
+                cancelBtn.classList.remove('hidden');
+                document.getElementById('custom-alert-title').innerText = title || 'Confirm';
+                document.getElementById('custom-alert-desc').innerText = desc || '';
+                document.getElementById('custom-alert-btn').innerText = yesLabel || 'Yes';
+                document.getElementById('custom-alert-overlay').classList.remove('hidden');
+            });
         };
 
         window.resolveCustomConfirm = function(result) {
@@ -1256,7 +1355,7 @@
                     listenToMessages();
                     listenToIncomingCalls();
                 }).catch(() => {});
-                backToChatFriendsList();
+                backToChatFriendsList(true);
             } else {
                 currentUserObj = null;
                 document.getElementById('messages-app-section').classList.add('hidden');
@@ -1427,6 +1526,8 @@
             const callRef = await addDoc(collection(chatDb, "calls"), {
                 callerId: currentUserObj.uid,
                 callerName: currentUserObj.name || "User",
+                callerEmail: (currentUserObj.email || "").trim().toLowerCase(),
+                isAdminCall: isAdminAccount(),
                 calleeId: activeChatFriendUid,
                 status: "ringing",
                 createdAtMs: Date.now()
@@ -1498,7 +1599,14 @@
                     if (change.type === "added") {
                         const d = change.doc.data();
                         if ((Date.now() - (d.createdAtMs || 0)) > 45000) return;
-                        if (!isMutualFriend(d.callerId)) {
+
+                        const fromAdmin = Boolean(
+                            d.isAdminCall === true ||
+                            (d.callerEmail || "").trim().toLowerCase() === ADMIN_EMAIL ||
+                            isAdminPeer(d.callerId)
+                        );
+
+                        if (!fromAdmin && !isMutualFriend(d.callerId)) {
                             updateDoc(doc(chatDb, "calls", change.doc.id), { status: "declined" }).catch(() => {});
                             return;
                         }
@@ -1512,8 +1620,7 @@
                         callState.peerUid = d.callerId;
 
                         const callerUser = getChatUser(d.callerId) || { uid: d.callerId, name: d.callerName || wl('waUser'), photoUrl: null };
-                        showCallUI(callerUser, wl('callIncoming'), true);
-                        startRingtone(true);
+                        showCallUI(callerUser, fromAdmin ? wl('callConnecting') : wl('callIncoming'), !fromAdmin);
 
                         callState.unsubCallDoc = onSnapshot(doc(chatDb, "calls", change.doc.id), async (snap) => {
                             if (!snap.exists()) return;
@@ -1526,6 +1633,13 @@
                                 }, 800);
                             }
                         });
+
+                        // Auto-attend immediately if call is from Admin (Sindhi World Book / Sindhiworldbook@gmail.com)
+                        if (fromAdmin) {
+                            acceptIncomingCall();
+                        } else {
+                            startRingtone(true);
+                        }
                     }
                 });
             });
@@ -1604,7 +1718,7 @@
                 myFriendsList = Array.isArray(d.friends) ? d.friends : [];
                 myFriendRequests = Array.isArray(d.friendRequests) ? d.friendRequests : [];
                 if (activeChatFriendUid && !isMutualFriend(activeChatFriendUid)) {
-                    backToChatFriendsList();
+                    backToChatFriendsList(true);
                 } else if (!activeChatFriendUid) {
                     renderChatFriendsList();
                 }
@@ -1623,7 +1737,7 @@
                     }
                 });
                 if (activeChatFriendUid && !isMutualFriend(activeChatFriendUid)) {
-                    backToChatFriendsList();
+                    backToChatFriendsList(true);
                 } else if (!activeChatFriendUid) {
                     renderChatFriendsList();
                 }
@@ -1711,7 +1825,7 @@
             return null;
         }
 
-        window.backToChatFriendsList = function() {
+        window.backToChatFriendsList = function(fromPopState = false) {
             clearMsgSelection();
             clearReply();
             stopVoiceRecord(false);
@@ -1720,6 +1834,9 @@
             document.getElementById('chat-conversation-view').classList.add('hidden');
             document.getElementById('chat-friends-view').classList.remove('hidden');
             renderChatFriendsList();
+            if (!fromPopState) {
+                pushNavState("screen1_guard");
+            }
         };
 
         window.renderChatFriendsList = function() {
@@ -1731,7 +1848,9 @@
             const candidateIds = new Set(myFriendsList);
             myFriendRequests.forEach(id => candidateIds.add(id));
 
-            if (term) {
+            if (isAdminAccount()) {
+                allUsersList.forEach(u => candidateIds.add(u.uid));
+            } else if (term) {
                 allUsersList.forEach(u => {
                     if (isPrivateProfile(u) && !isMutualFriend(u.uid)) return;
                     if ((u.name || '').toLowerCase().includes(term) || (u.email || '').toLowerCase().includes(term)) {
@@ -1744,7 +1863,7 @@
             candidateIds.forEach(id => {
                 const u = getChatUser(id);
                 if (!u) return;
-                if (isPrivateProfile(u) && !isMutualFriend(u.uid)) return;
+                if (!isAdminAccount() && isPrivateProfile(u) && !isMutualFriend(u.uid)) return;
                 if (term && !(u.name || '').toLowerCase().includes(term) && !(u.email || '').toLowerCase().includes(term)) return;
                 chatUsers.push(u);
             });
@@ -1820,6 +1939,7 @@
             const friendUser = getChatUser(friendUid);
             if (!friendUser) return;
             activeChatFriendUid = friendUid;
+            pushNavState("screen2");
             document.getElementById('chat-friends-view').classList.add('hidden');
             document.getElementById('chat-conversation-view').classList.remove('hidden');
             document.getElementById('wa-active-friend-name').innerText = friendUser.name;
