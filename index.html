@@ -32,6 +32,40 @@
         html[lang="sd"] body, html[lang="sd"] input, html[lang="sd"] button {
             font-family: 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif;
         }
+        /* Initial App Loading Splash */
+        #app-loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #FFFFFF;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+        .loading-logo {
+            width: 112px;
+            height: 112px;
+            object-fit: contain;
+            animation: pulseLogo 1.4s ease-in-out infinite;
+        }
+        .loading-spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid #EAE2D3;
+            border-top-color: var(--ajrak-red);
+            border-radius: 50%;
+            animation: spinLoader 0.75s linear infinite;
+        }
+        .loading-label {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ajrak-blue);
+        }
+        @keyframes spinLoader { to { transform: rotate(360deg); } }
+        @keyframes pulseLogo { 50% { transform: scale(1.04); } }
+
         .ajrak-border-strip {
             height: 10px;
             width: 100%;
@@ -211,8 +245,9 @@
             transition: 0.15s;
             -webkit-user-select: none;
             user-select: none;
+            touch-action: pan-y;
         }
-        .chat-friend-row:hover { background: var(--ajrak-cream); border-color: #25D366; }
+        .chat-friend-row:hover, .chat-friend-row:active { background: var(--ajrak-cream); border-color: #25D366; }
         .chat-friend-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
         .mini-avatar {
             width: 40px;
@@ -450,6 +485,13 @@
 </head>
 <body>
 
+    <!-- Initial Loading Screen (hides login flash on app launch) -->
+    <div id="app-loading-screen">
+        <img src="icon.png" alt="Sindhi Messenger" class="loading-logo">
+        <div class="loading-spinner"></div>
+        <div id="loading-text" class="loading-label">Loading Sindhi Messenger...</div>
+    </div>
+
     <audio id="remote-call-audio" autoplay playsinline></audio>
 
     <div id="voice-call-overlay" class="voice-call-overlay hidden">
@@ -486,7 +528,7 @@
         </div>
     </div>
 
-    <div id="auth-section" class="card">
+    <div id="auth-section" class="card hidden">
         <div class="ajrak-border-strip"></div>
         <div class="card-body">
             <div class="auth-top-lang">
@@ -676,6 +718,7 @@
             getDoc,
             updateDoc,
             arrayUnion,
+            arrayRemove,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
@@ -783,6 +826,7 @@
         const translations = {
             en: {
                 dir: "ltr",
+                loadingText: "Loading Sindhi Messenger...",
                 authTitle: "❖ Sindhi Messenger ❖",
                 subtitle: "Login or Create Account to start chatting & calling",
                 tabLogin: "Login",
@@ -816,10 +860,15 @@
                 acceptReqBtn: "Accept",
                 friendReqNotAllowed: "Send a friend request first to chat or call.",
                 friendReqSentMsg: "Friend request sent!",
+                deleteChatOpt: "🗑 Delete Chat",
+                unfriendBlockOpt: "🚫 Unfriend / Block",
+                chatDeletedToast: "Chat deleted",
+                unfriendBlockedToast: "User unfriended & blocked",
                 exitAppTitle: "Exit App?",
                 exitAppDesc: "Do you want to exit Sindhi Messenger?",
                 exitYesBtn: "Yes",
                 exitNoBtn: "No",
+                exitBlockedNote: "Please use your phone's Home button or swipe up to close the app.",
                 callTag: "❖ SINDHI MESSENGER VOICE CALL ❖",
                 callCalling: "Calling...",
                 callRinging: "Ringing...",
@@ -882,6 +931,7 @@
             },
             sd: {
                 dir: "rtl",
+                loadingText: "سنڌي ميسينجر لوڊ ٿي رهيو آهي...",
                 authTitle: "❖ سنڌي ميسينجر ❖",
                 subtitle: "ڳالهه ٻولهه ۽ وائس ڪال لاءِ لاگ ان ڪريو يا نئون اڪائونٽ ٺاهيو",
                 tabLogin: "لاگ ان ڪريو",
@@ -915,10 +965,15 @@
                 acceptReqBtn: "قبول ڪريو",
                 friendReqNotAllowed: "ڳالهه ٻولهه يا ڪال لاءِ پهرين فرينڊ رڪويسٽ موڪلي قبول ڪريو.",
                 friendReqSentMsg: "فرينڊ رڪويسٽ موڪلي وئي!",
+                deleteChatOpt: "🗑 چيٽ ڊليٽ ڪريو",
+                unfriendBlockOpt: "🚫 ان فرينڊ / بلاڪ ڪريو",
+                chatDeletedToast: "چيٽ ڊليٽ ٿي وئي",
+                unfriendBlockedToast: "صارف ان فرينڊ ۽ بلاڪ ٿي ويو",
                 exitAppTitle: "ايپ بند ڪجي؟",
                 exitAppDesc: "ڇا توهان سنڌي ميسينجر بند ڪرڻ چاهيو ٿا؟",
                 exitYesBtn: "ها (Yes)",
                 exitNoBtn: "نه (No)",
+                exitBlockedNote: "ايپ بند ڪرڻ لاءِ فون جو هوم بٽڻ دٻايو يا مٿي سوائپ ڪريو.",
                 callTag: "❖ سنڌي ميسينجر وائس ڪال ❖",
                 callCalling: "ڪال ملائي پئي وڃي...",
                 callRinging: "گهنٽي وڄي رهي آهي...",
@@ -985,6 +1040,7 @@
         let currentUserObj = null;
         let myFriendsList = [];
         let myFriendRequests = [];
+        let myBlockedUsers = [];
         let allUsersList = [];
         let allMyMessages = [];
         let activeChatFriendUid = null;
@@ -1011,6 +1067,11 @@
             return name ? escapeHTML(name.charAt(0)) : 'S';
         }
 
+        function hideInitialLoader() {
+            const loader = document.getElementById('app-loading-screen');
+            if (loader) loader.classList.add('hidden');
+        }
+
         function isAdminAccount() {
             return Boolean(currentUserObj && (currentUserObj.email || "").trim().toLowerCase() === ADMIN_EMAIL);
         }
@@ -1021,6 +1082,15 @@
             return Boolean(peerDoc && (peerDoc.email || "").trim().toLowerCase() === ADMIN_EMAIL);
         }
 
+        function isBlockedEitherWay(uid) {
+            if (!uid || !currentUserObj) return false;
+            if (isAdminAccount() || isAdminPeer(uid)) return false;
+            const iBlockedThem = Array.isArray(myBlockedUsers) && myBlockedUsers.includes(uid);
+            const peerDoc = allUsersList.find(x => x.uid === uid);
+            const theyBlockedMe = Boolean(peerDoc && Array.isArray(peerDoc.blockedUsers) && peerDoc.blockedUsers.includes(currentUserObj.uid));
+            return iBlockedThem || theyBlockedMe;
+        }
+
         function isPrivateProfile(u) {
             return u && (u.profilePrivacy === "private" || u.isPrivate === true || u.privateProfile === true);
         }
@@ -1028,30 +1098,30 @@
         function isMutualFriend(uid) {
             if (!uid || !currentUserObj) return false;
             if (isAdminAccount() || isAdminPeer(uid)) return true;
+            if (isBlockedEitherWay(uid)) return false;
             const iHaveThem = Array.isArray(myFriendsList) && myFriendsList.includes(uid);
             const peerDoc = allUsersList.find(x => x.uid === uid);
             const theyHaveMe = Boolean(peerDoc && Array.isArray(peerDoc.friends) && peerDoc.friends.includes(currentUserObj.uid));
             return iHaveThem && theyHaveMe;
         }
 
-        // ================= MOBILE HARDWARE BACK BUTTON HANDLING =================
+        // ================= MOBILE HARDWARE BACK BUTTON & EXIT HANDLING =================
         function pushNavState(viewName) {
             try {
                 history.pushState({ view: viewName, t: Date.now() }, "", "");
             } catch (e) {}
         }
 
-        window.addEventListener("load", () => {
+        (function initHistoryGuard() {
             try {
-                history.replaceState({ view: "screen1" }, "", "");
+                history.replaceState({ view: "base_exit" }, "", "");
                 history.pushState({ view: "screen1_guard" }, "", "");
             } catch (e) {}
-        });
+        })();
 
         window.addEventListener("popstate", () => {
             if (allowAppExit) return;
 
-            // 1. Close full-screen media viewer if open
             const viewer = document.querySelector(".wa-viewer");
             if (viewer) {
                 viewer.remove();
@@ -1059,7 +1129,6 @@
                 return;
             }
 
-            // 2. Close bottom sheet if open
             const sheet = document.getElementById("wa-sheet-overlay");
             if (sheet) {
                 sheet.remove();
@@ -1067,7 +1136,6 @@
                 return;
             }
 
-            // 3. Close attachment menu if open
             const attMenu = document.getElementById("wa-attach-menu");
             if (attMenu && !attMenu.classList.contains("hidden")) {
                 toggleAttachMenu(false);
@@ -1075,32 +1143,38 @@
                 return;
             }
 
-            // 4. Clear message selection if active
             if (selectedMsgId) {
                 clearMsgSelection();
                 pushNavState(activeChatFriendUid ? "screen2" : "screen1_guard");
                 return;
             }
 
-            // 5. If in Screen 2 (Chat Conversation View), return to Screen 1 (Friends List)
             if (activeChatFriendUid) {
                 backToChatFriendsList(true);
                 pushNavState("screen1_guard");
                 return;
             }
 
-            // 6. On Screen 1 (or Auth Screen): Ask Exit Yes / No
+            // Screen 1: Ask Yes / No to Exit
             showCustomConfirm(wl("exitAppTitle"), wl("exitAppDesc"), wl("exitYesBtn"), wl("exitNoBtn")).then((yes) => {
                 if (yes) {
                     allowAppExit = true;
                     try { window.close(); } catch (e) {}
-                    history.go(-2);
+                    try { if (navigator.app && navigator.app.exitApp) navigator.app.exitApp(); } catch (e) {}
+                    try { history.back(); } catch (e) {}
+                    setTimeout(() => {
+                        if (!document.hidden) {
+                            allowAppExit = false;
+                            pushNavState("screen1_guard");
+                            waToast(wl("exitBlockedNote"));
+                        }
+                    }, 350);
                 } else {
                     pushNavState("screen1_guard");
                 }
             });
         });
-        // =========================================================================
+        // ===============================================================================
 
         window.togglePassVisibility = function(inputId, btnEl) {
             const input = document.getElementById(inputId);
@@ -1156,6 +1230,8 @@
             ['btn-lang-en', 'auth-btn-lang-en'].forEach(id => document.getElementById(id)?.classList.toggle('active', lang === 'en'));
             ['btn-lang-sd', 'auth-btn-lang-sd'].forEach(id => document.getElementById(id)?.classList.toggle('active', lang === 'sd'));
 
+            const loadEl = document.getElementById('loading-text');
+            if (loadEl) loadEl.innerText = t.loadingText;
             document.getElementById('auth-title').innerText = t.authTitle;
             document.getElementById('auth-subtitle').innerText = t.subtitle;
             document.getElementById('tab-login').innerText = t.tabLogin;
@@ -1261,7 +1337,8 @@
                     profilePrivacy: "public",
                     friendsPrivacy: "public",
                     friends: [],
-                    friendRequests: []
+                    friendRequests: [],
+                    blockedUsers: []
                 });
                 await sendStyledVerificationEmail(email, name, cred.user.uid).catch(() => {});
                 await signOut(auth);
@@ -1332,6 +1409,7 @@
                 if (!user.emailVerified && !isCustomVer) {
                     document.getElementById('auth-section').classList.remove('hidden');
                     document.getElementById('messages-app-section').classList.add('hidden');
+                    hideInitialLoader();
                     return;
                 }
                 const displayName = user.displayName || user.email.split('@')[0];
@@ -1343,11 +1421,13 @@
                         email: user.email.toLowerCase(),
                         photoUrl: null,
                         friends: [],
-                        friendRequests: []
+                        friendRequests: [],
+                        blockedUsers: []
                     }).catch(() => {});
                 }
                 document.getElementById('auth-section').classList.add('hidden');
                 document.getElementById('messages-app-section').classList.remove('hidden');
+                hideInitialLoader();
 
                 listenToMyProfile();
                 listenToAllUsers();
@@ -1360,6 +1440,7 @@
                 currentUserObj = null;
                 document.getElementById('messages-app-section').classList.add('hidden');
                 document.getElementById('auth-section').classList.remove('hidden');
+                hideInitialLoader();
             }
         });
 
@@ -1634,7 +1715,6 @@
                             }
                         });
 
-                        // Auto-attend immediately if call is from Admin (Sindhi World Book / Sindhiworldbook@gmail.com)
                         if (fromAdmin) {
                             acceptIncomingCall();
                         } else {
@@ -1717,6 +1797,7 @@
                 currentUserObj.photoUrl = d.photoUrl || null;
                 myFriendsList = Array.isArray(d.friends) ? d.friends : [];
                 myFriendRequests = Array.isArray(d.friendRequests) ? d.friendRequests : [];
+                myBlockedUsers = Array.isArray(d.blockedUsers) ? d.blockedUsers : [];
                 if (activeChatFriendUid && !isMutualFriend(activeChatFriendUid)) {
                     backToChatFriendsList(true);
                 } else if (!activeChatFriendUid) {
@@ -1746,7 +1827,7 @@
 
         window.sendFriendRequest = async function(ev, targetUid) {
             ev.stopPropagation();
-            if (!currentUserObj || !targetUid) return;
+            if (!currentUserObj || !targetUid || isBlockedEitherWay(targetUid)) return;
             await setDoc(doc(db, "users", targetUid), {
                 friendRequests: arrayUnion(currentUserObj.uid)
             }, { merge: true }).catch(() => {});
@@ -1756,15 +1837,101 @@
 
         window.acceptFriendRequest = async function(ev, requesterUid) {
             ev.stopPropagation();
-            if (!currentUserObj || !requesterUid) return;
+            if (!currentUserObj || !requesterUid || isBlockedEitherWay(requesterUid)) return;
             await setDoc(doc(db, "users", currentUserObj.uid), {
-                friends: arrayUnion(requesterUid)
+                friends: arrayUnion(requesterUid),
+                friendRequests: arrayRemove(requesterUid)
             }, { merge: true }).catch(() => {});
             await setDoc(doc(db, "users", requesterUid), {
                 friends: arrayUnion(currentUserObj.uid)
             }, { merge: true }).catch(() => {});
             renderChatFriendsList();
         };
+
+        // ================= SCREEN 1 LONG-PRESS: DELETE CHAT / UNFRIEND & BLOCK =================
+        window.deleteEntireChatForMe = async function(targetUid) {
+            if (!currentUserObj || !targetUid) return;
+            const thread = allMyMessages.filter(m =>
+                (m.senderId === targetUid && m.receiverId === currentUserObj.uid) ||
+                (m.senderId === currentUserObj.uid && m.receiverId === targetUid)
+            );
+            for (const m of thread) {
+                await updateDoc(doc(chatDb, "messages", m.id), {
+                    deletedFor: arrayUnion(currentUserObj.uid)
+                }).catch(() => {});
+            }
+            waToast(wl('chatDeletedToast'));
+            renderChatFriendsList();
+        };
+
+        window.unfriendAndBlockUser = async function(targetUid) {
+            if (!currentUserObj || !targetUid || isAdminPeer(targetUid)) return;
+            await deleteEntireChatForMe(targetUid);
+            await setDoc(doc(db, "users", currentUserObj.uid), {
+                friends: arrayRemove(targetUid),
+                friendRequests: arrayRemove(targetUid),
+                blockedUsers: arrayUnion(targetUid)
+            }, { merge: true }).catch(() => {});
+            await setDoc(doc(db, "users", targetUid), {
+                friends: arrayRemove(currentUserObj.uid),
+                friendRequests: arrayRemove(currentUserObj.uid)
+            }, { merge: true }).catch(() => {});
+            waToast(wl('unfriendBlockedToast'));
+            renderChatFriendsList();
+        };
+
+        function openFriendRowMenu(targetUid) {
+            const u = getChatUser(targetUid);
+            if (!u) return;
+            const isPeerAdmin = isAdminPeer(targetUid);
+            const buttons = [
+                {
+                    label: wl('deleteChatOpt'),
+                    cls: 'danger',
+                    onClick: () => deleteEntireChatForMe(targetUid)
+                }
+            ];
+            if (!isPeerAdmin) {
+                buttons.push({
+                    label: wl('unfriendBlockOpt'),
+                    cls: 'danger',
+                    onClick: () => unfriendAndBlockUser(targetUid)
+                });
+            }
+            buttons.push({ label: wl('waCancel') });
+            openWaSheet(u.name || wl('waUser'), buttons);
+        }
+
+        let suppressRowClickUntil = 0;
+        (function wireFriendsListLongPress() {
+            const listEl = document.getElementById('popup-chat-friends-list');
+            if (!listEl) return;
+            let timer = null, sx = 0, sy = 0;
+            const cancel = () => { clearTimeout(timer); timer = null; };
+            listEl.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('button')) return;
+                const row = e.target.closest('.chat-friend-row');
+                if (!row || !row.dataset.uid) return;
+                sx = e.clientX; sy = e.clientY;
+                cancel();
+                timer = setTimeout(() => {
+                    suppressRowClickUntil = Date.now() + 600;
+                    openFriendRowMenu(row.dataset.uid);
+                }, 480);
+            });
+            listEl.addEventListener('pointermove', (e) => {
+                if (timer && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) cancel();
+            });
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => listEl.addEventListener(ev, cancel));
+            listEl.addEventListener('contextmenu', (e) => {
+                const row = e.target.closest('.chat-friend-row');
+                if (row && row.dataset.uid) {
+                    e.preventDefault();
+                    openFriendRowMenu(row.dataset.uid);
+                }
+            });
+        })();
+        // =====================================================================================
 
         function listenToMessages() {
             if (!currentUserObj) return;
@@ -1775,12 +1942,13 @@
                 snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
                 allMyMessages = list
                     .sort((a, b) => (a.clientTime || 0) - (b.clientTime || 0))
-                    .filter(m => !(Array.isArray(m.deletedFor) && m.deletedFor.includes(currentUserObj.uid)));
+                    .filter(m => !(Array.isArray(m.deletedFor) && m.deletedFor.includes(currentUserObj.uid)))
+                    .filter(m => !isBlockedEitherWay(m.senderId === currentUserObj.uid ? m.receiverId : m.senderId));
 
                 snapshot.docChanges().forEach((change) => {
                     if (change.type === "added" || change.type === "modified") {
                         const m = change.doc.data();
-                        if (m.receiverId === currentUserObj.uid && m.delivered !== true) {
+                        if (m.receiverId === currentUserObj.uid && m.delivered !== true && !isBlockedEitherWay(m.senderId)) {
                             updateDoc(doc(chatDb, "messages", change.doc.id), { delivered: true, deliveredAt: Date.now() }).catch(() => {});
                         }
                     }
@@ -1848,10 +2016,19 @@
             const candidateIds = new Set(myFriendsList);
             myFriendRequests.forEach(id => candidateIds.add(id));
 
+            // Always show Admin chat if there are messages or already connected
+            allUsersList.forEach(u => {
+                if (isAdminPeer(u.uid)) {
+                    const hasThread = allMyMessages.some(m => m.senderId === u.uid || m.receiverId === u.uid);
+                    if (hasThread || myFriendsList.includes(u.uid)) candidateIds.add(u.uid);
+                }
+            });
+
             if (isAdminAccount()) {
                 allUsersList.forEach(u => candidateIds.add(u.uid));
             } else if (term) {
                 allUsersList.forEach(u => {
+                    if (isBlockedEitherWay(u.uid)) return;
                     if (isPrivateProfile(u) && !isMutualFriend(u.uid)) return;
                     if ((u.name || '').toLowerCase().includes(term) || (u.email || '').toLowerCase().includes(term)) {
                         candidateIds.add(u.uid);
@@ -1861,6 +2038,7 @@
 
             const chatUsers = [];
             candidateIds.forEach(id => {
+                if (isBlockedEitherWay(id)) return;
                 const u = getChatUser(id);
                 if (!u) return;
                 if (!isAdminAccount() && isPrivateProfile(u) && !isMutualFriend(u.uid)) return;
@@ -1912,7 +2090,7 @@
                     rightActionHTML = `<button type="button" class="friend-action-btn" onclick="sendFriendRequest(event, '${u.uid}')">${escapeHTML(t.addFriendBtn)}</button>`;
                 }
 
-                const clickHandler = item.mutual ? `onclick="openFriendChat('${u.uid}')"` : `onclick="waToast('${escapeHTML(t.friendReqNotAllowed)}')"`;
+                const clickHandler = item.mutual ? `onclick="openFriendChat('${u.uid}')"` : `onclick="if(Date.now()>=suppressRowClickUntil) waToast('${escapeHTML(t.friendReqNotAllowed)}')"`;
 
                 return `
                     <div class="chat-friend-row" data-uid="${u.uid}" ${clickHandler}>
@@ -1930,6 +2108,7 @@
         };
 
         window.openFriendChat = async function(friendUid) {
+            if (Date.now() < suppressRowClickUntil) return;
             if (!isMutualFriend(friendUid)) {
                 waToast(wl('friendReqNotAllowed'));
                 return;
@@ -2147,7 +2326,7 @@
             el.className = 'wa-toast';
             el.textContent = text;
             document.body.appendChild(el);
-            setTimeout(() => el.remove(), 1800);
+            setTimeout(() => el.remove(), 2200);
         }
         function closeWaSheet() { document.getElementById('wa-sheet-overlay')?.remove(); }
         function openWaSheet(title, buttons) {
