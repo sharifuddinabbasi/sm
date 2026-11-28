@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sindhi Messenger - سنڌي ميسينجر</title>
+    <meta name="theme-color" content="#0F1E3C">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ajrak-red: #8B1E24;
+            --ajrak-dark-red: #5E1116;
+            --ajrak-blue: #14284B;
+            --ajrak-dark-blue: #0B162C;
+            --ajrak-cream: #F4EFE6;
+            --ajrak-gold: #D4AF37;
+            --text-dark: #1A1A1A;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--ajrak-cream);
+            background-image:
+                radial-gradient(circle at 100% 50%, transparent 20%, rgba(139, 30, 36, 0.04) 21%, rgba(139, 30, 36, 0.04) 34%, transparent 35%, transparent),
+                radial-gradient(circle at 0% 50%, transparent 20%, rgba(20, 40, 75, 0.04) 21%, rgba(20, 40, 75, 0.04) 34%, transparent 35%, transparent);
+            background-size: 40px 40px;
+            color: var(--text-dark);
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+        }
+        html[lang="sd"] body, html[lang="sd"] input, html[lang="sd"] button {
+            font-family: 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif;
+        }
+        .ajrak-border-strip {
+            height: 10px;
+            width: 100%;
+            background-color: var(--ajrak-dark-blue);
+            background-image:
+                linear-gradient(45deg, var(--ajrak-red) 25%, transparent 25%),
+                linear-gradient(-45deg, var(--ajrak-red) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, var(--ajrak-cream) 75%),
+                linear-gradient(-45deg, transparent 75%, var(--ajrak-cream) 75%);
+            background-size: 14px 14px;
+            background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+            border-top: 2px solid var(--ajrak-gold);
+            border-bottom: 2px solid var(--ajrak-gold);
+        }
+        .lang-switcher {
+            display: inline-flex;
+            background: rgba(20, 40, 75, 0.08);
+            border: 1px solid var(--ajrak-gold);
+            border-radius: 20px;
+            padding: 2px;
+        }
+        .lang-btn {
+            background: none;
+            border: none;
+            color: var(--ajrak-blue);
+            padding: 3px 9px;
+            border-radius: 18px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .lang-btn.active { background-color: var(--ajrak-red); color: #FFFFFF; }
+        .card {
+            background: #FFFFFF;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(20, 40, 75, 0.12);
+            border: 1px solid rgba(139, 30, 36, 0.2);
+            overflow: hidden;
+        }
+        .card-body { padding: 16px; }
+        #auth-section { max-width: 420px; width: calc(100% - 24px); margin: 22px auto; text-align: center; }
+        .auth-top-lang { display: flex; justify-content: flex-end; margin-bottom: 8px; direction: ltr; }
+        #auth-section h2 { color: var(--ajrak-red); margin-bottom: 6px; font-size: 23px; }
+        #auth-section p.subtitle { color: var(--ajrak-blue); margin-bottom: 16px; font-size: 13.5px; }
+        .auth-tabs { display: flex; margin-bottom: 16px; border-bottom: 2px solid #EAE2D3; }
+        .tab-btn { flex: 1; padding: 10px; background: none; border: none; font-size: 15px; font-weight: bold; color: #666; cursor: pointer; }
+        .tab-btn.active { color: var(--ajrak-red); border-bottom: 3px solid var(--ajrak-red); }
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #C8BEB0;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            outline: none;
+            background-color: #FAF8F5;
+        }
+        input:focus { border-color: var(--ajrak-red); background-color: #FFFFFF; }
+        .password-field-wrapper { position: relative; width: 100%; margin-bottom: 12px; direction: ltr; }
+        .password-field-wrapper input { margin-bottom: 0; padding-right: 40px; }
+        .eye-toggle-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 4px;
+        }
+        .eye-toggle-btn svg { width: 19px; height: 19px; fill: currentColor; }
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, var(--ajrak-red) 0%, var(--ajrak-dark-red) 100%);
+            color: white;
+            border: 1px solid var(--ajrak-gold);
+            padding: 11px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+        .btn-forgot-link {
+            background: none;
+            border: none;
+            color: var(--ajrak-blue);
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 12px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .status-msg { margin-top: 12px; padding: 10px; border-radius: 6px; font-size: 13px; line-height: 1.6; text-align: start; }
+        .status-success { background-color: #E8F5E9; color: #1B5E20; border: 1px solid #A5D6A7; }
+        .status-error { background-color: #FFEBEE; color: #B71C1C; border: 1px solid #EF9A9A; }
+
+        /* Messages Full-Screen Container */
+        #messages-app-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            background: #FFFFFF;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+            height: var(--wa-vh, 100dvh);
+        }
+        .msg-section-topbar {
+            background-color: var(--ajrak-cream);
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #DCD4C6;
+        }
+        .msg-section-topbar h3 {
+            color: var(--ajrak-blue);
+            font-size: 18px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .topbar-right-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .logout-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--ajrak-red) 0%, var(--ajrak-dark-red) 100%);
+            border: 1.5px solid var(--ajrak-gold);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(139, 30, 36, 0.25);
+            transition: transform 0.15s ease;
+        }
+        .logout-icon-btn:hover { transform: scale(1.06); }
+        .logout-icon-btn svg { width: 18px; height: 18px; fill: currentColor; }
+        .badge-count {
+            background-color: #E41E3F;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            min-width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+        }
+        #chat-friends-view { flex: 1; overflow-y: auto; padding: 12px; background: #FFFFFF; }
+        .chat-search-box { margin-bottom: 10px; }
+        .chat-friend-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #FFFFFF;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border: 1px solid #E5DEC9;
+            cursor: pointer;
+            transition: 0.15s;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .chat-friend-row:hover { background: var(--ajrak-cream); border-color: #25D366; }
+        .chat-friend-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+        .mini-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--ajrak-red), var(--ajrak-blue));
+            color: white;
+            border: 1.5px solid var(--ajrak-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            text-transform: uppercase;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .chat-friend-meta { min-width: 0; flex: 1; }
+        .chat-friend-name { font-weight: bold; color: var(--ajrak-blue); font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-last-preview { font-size: 12px; color: #667781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .chat-unread-pill {
+            background-color: #25D366;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: bold;
+            min-width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+            flex-shrink: 0;
+        }
+
+        /* Active Chat Thread */
+        #chat-conversation-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+        .wa-chat-wrapper { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: #EFEAE2; }
+        .wa-chat-topbar {
+            background-color: #075E54;
+            color: #FFFFFF;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .wa-back-btn { background: none; border: none; color: #FFFFFF; font-size: 19px; font-weight: bold; cursor: pointer; padding: 2px 6px; border-radius: 50%; }
+        .wa-chat-topbar-name { font-weight: bold; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+        .wa-call-header-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+        .wa-call-header-btn:hover { background: rgba(255, 255, 255, 0.28); transform: scale(1.06); }
+        .wa-call-header-btn svg { width: 19px; height: 19px; fill: currentColor; }
+
+        /* Voice Call Overlay */
+        .voice-call-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(160deg, var(--ajrak-dark-blue) 0%, #0E3A36 55%, var(--ajrak-dark-red) 100%);
+            z-index: 100010;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 46px 20px 44px;
+            color: #FFFFFF;
+            text-align: center;
+        }
+        .call-peer-box { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 24px; }
+        .call-avatar-lg {
+            width: 108px;
+            height: 108px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--ajrak-red), var(--ajrak-blue));
+            border: 3px solid var(--ajrak-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            overflow: hidden;
+            box-shadow: 0 0 0 8px rgba(212, 175, 55, 0.18);
+        }
+        .call-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+        .call-peer-name { font-size: 24px; font-weight: 800; letter-spacing: 0.3px; }
+        .call-status-label { font-size: 15px; color: #D4AF37; font-weight: 600; min-height: 22px; }
+        .call-controls-row { display: flex; align-items: center; justify-content: center; gap: 24px; margin-bottom: 18px; }
+        .call-ctrl-btn {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            border: none;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+            transition: transform 0.15s ease;
+        }
+        .call-ctrl-btn:hover { transform: scale(1.07); }
+        .call-ctrl-btn svg { width: 26px; height: 26px; fill: currentColor; }
+        .call-btn-accept { background-color: #25D366; }
+        .call-btn-end { background-color: #E53935; }
+        .call-btn-secondary { background-color: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255,255,255,0.3); }
+        .call-btn-secondary.active { background-color: #FFFFFF; color: #111B21; }
+
+        .wa-messages-area {
+            flex: 1;
+            background-color: #EFEAE2;
+            background-image: radial-gradient(rgba(11, 20, 26, 0.06) 1px, transparent 1px);
+            background-size: 16px 16px;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .wa-msg-bubble {
+            max-width: 78%;
+            padding: 7px 10px 5px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            line-height: 1.45;
+            position: relative;
+            word-wrap: break-word;
+            box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.13);
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .wa-msg-sent { align-self: flex-end; background-color: #D9FDD3; color: #111B21; border-top-right-radius: 0; }
+        .wa-msg-received { align-self: flex-start; background-color: #FFFFFF; color: #111B21; border-top-left-radius: 0; }
+        .wa-msg-selected { outline: 2px solid #00A884; box-shadow: 0 0 0 4px rgba(0,168,132,0.28); }
+        .wa-msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 4px; font-size: 10px; color: #667781; margin-top: 3px; direction: ltr; }
+        .wa-tick-sent { color: #8696A0; font-weight: bold; letter-spacing: -1px; }
+        .wa-tick-delivered { color: #8696A0; font-weight: bold; letter-spacing: -1.5px; }
+        .wa-tick-read { color: #1E9E5A; font-weight: 800; letter-spacing: -1.5px; }
+        .wa-sel-actions { display: flex; align-items: center; gap: 2px; }
+        .wa-sel-actions button { background: none; border: none; color: #FFFFFF; font-size: 20px; padding: 4px 8px; cursor: pointer; border-radius: 50%; }
+        #wa-react-bar {
+            position: absolute;
+            top: 54px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #FFFFFF;
+            border-radius: 30px;
+            padding: 5px 8px;
+            display: flex;
+            gap: 2px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.35);
+            z-index: 5;
+        }
+        #wa-react-bar button { background: none; border: none; font-size: 23px; padding: 2px 5px; border-radius: 50%; cursor: pointer; }
+        #wa-react-bar .wa-react-plus { font-size: 20px; width: 32px; height: 32px; background: #E9EDEF; color: #54656F; font-weight: 600; }
+        .wa-emoji-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+        .wa-sheet .wa-emoji-grid button { font-size: 25px; padding: 6px 0; text-align: center; background: none; border: none; }
+        .wa-quote { background: rgba(0,0,0,0.06); border-left: 3px solid #00A884; border-radius: 6px; padding: 4px 8px; margin: 0 0 4px; font-size: 12px; color: #444; cursor: pointer; }
+        .wa-quote b { display: block; color: #075E54; font-size: 11.5px; }
+        .wa-fwd { font-size: 11px; color: #667781; font-style: italic; margin-bottom: 2px; }
+        .wa-react-row { display: inline-block; background: #FFFFFF; border: 1px solid #E1E5E8; border-radius: 12px; padding: 0 6px; font-size: 13px; margin-top: 3px; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+        #wa-reply-bar { background: #F0F2F5; border-top: 1px solid #DCD4C6; padding: 6px 10px; display: flex; align-items: center; gap: 8px; }
+        #wa-reply-bar .wa-reply-info { flex: 1; min-width: 0; border-left: 3px solid #00A884; padding-left: 8px; font-size: 12px; color: #444; direction: ltr; text-align: left; }
+        #wa-reply-bar .wa-reply-info b { display: block; color: #075E54; }
+        #wa-reply-bar .wa-reply-info div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #wa-reply-bar button { background: none; border: none; font-size: 18px; color: #667781; cursor: pointer; }
+        .wa-input-bar { background-color: #F0F2F5; padding: 8px; display: flex; align-items: center; gap: 8px; border-top: 1px solid #DCD4C6; }
+        .wa-input-wrap { flex: 1; position: relative; display: flex; align-items: center; min-width: 0; }
+        .wa-input-wrap input { width: 100%; margin-bottom: 0; border-radius: 20px; background-color: #FFFFFF; border: 1px solid #D1D7DB; padding: 9px 44px 9px 14px; font-size: 14px; }
+        .wa-attach-btn { position: absolute; right: 6px; background: none; border: none; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%; }
+        .wa-attach-btn svg { width: 22px; height: 22px; fill: #54656F; }
+        .wa-send-btn { width: 38px; height: 38px; border-radius: 50%; background-color: #00A884; color: #FFFFFF; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .wa-send-btn svg { width: 18px; height: 18px; fill: currentColor; }
+        #wa-attach-menu { position: absolute; left: 10px; right: 10px; bottom: 64px; background: #FFFFFF; border-radius: 18px; padding: 16px 8px 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 4px; box-shadow: 0 6px 24px rgba(0,0,0,0.28); z-index: 6; }
+        .wa-att-item { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: none; font-size: 12px; color: #54656F; cursor: pointer; }
+        .wa-att-item .ic { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .wa-att-item .ic svg { width: 25px; height: 25px; fill: #FFFFFF; }
+        #wa-rec-bar { background: #F0F2F5; border-top: 1px solid #DCD4C6; padding: 8px; display: flex; align-items: center; gap: 10px; }
+        #wa-rec-bar .wa-rec-cancel { background: none; border: none; font-size: 22px; cursor: pointer; padding: 4px 8px; }
+        #wa-rec-bar .wa-rec-info { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 15px; color: #111B21; }
+        #wa-rec-bar .wa-rec-dot { width: 11px; height: 11px; border-radius: 50%; background: #E53935; animation: waRecBlink 1s infinite; }
+        @keyframes waRecBlink { 50% { opacity: 0.25; } }
+        .wa-att-img { display: block; max-width: 100%; width: 240px; max-height: 300px; min-height: 100px; object-fit: cover; border-radius: 6px; margin-bottom: 3px; background: #DDD; cursor: pointer; }
+        .wa-voice { display: flex; align-items: center; gap: 8px; min-width: 200px; padding: 2px 0; direction: ltr; }
+        .wa-voice-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: #00A884; color: #FFF; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+        .wa-voice-bar { flex: 1; height: 4px; background: rgba(0,0,0,0.15); border-radius: 2px; overflow: hidden; }
+        .wa-voice-bar i { display: block; height: 100%; width: 0; background: #00A884; }
+        .wa-voice-time { font-size: 11px; color: #667781; min-width: 32px; text-align: right; }
+        .wa-file, .wa-loc { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.06); border-radius: 8px; padding: 8px 10px; margin-bottom: 3px; text-decoration: none; color: #111B21; min-width: 190px; }
+        .wa-loc { flex-direction: column; align-items: flex-start; gap: 2px; }
+        .wa-sheet-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100000; display: flex; align-items: flex-end; justify-content: center; }
+        .wa-sheet { background: #FFFFFF; width: 100%; max-width: 480px; border-radius: 16px 16px 0 0; padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 70vh; overflow-y: auto; }
+        .wa-sheet-title { font-weight: 700; color: #14284B; padding: 2px 4px 4px; }
+        .wa-sheet button { padding: 13px 14px; border-radius: 10px; border: 1px solid #DCD4C6; background: #FAF8F4; font-size: 15px; text-align: left; cursor: pointer; color: #1A1A1A; }
+        .wa-sheet button.danger { color: #8B1E24; font-weight: 700; }
+        .wa-toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: #222; color: #FFF; padding: 8px 16px; border-radius: 20px; font-size: 13px; z-index: 100001; max-width: 85%; text-align: center; }
+        .wa-viewer { position: fixed; inset: 0; background: rgba(0,0,0,0.94); z-index: 100002; display: flex; align-items: center; justify-content: center; }
+        .wa-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .wa-viewer button { position: absolute; top: 14px; right: 14px; background: rgba(255,255,255,0.18); color: #FFF; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+        .alert-modal-overlay { position: fixed; inset: 0; background: rgba(11, 22, 44, 0.72); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .alert-modal-box { background: #FFFFFF; width: 100%; max-width: 345px; border-radius: 14px; box-shadow: 0 14px 35px rgba(0, 0, 0, 0.42); border: 1.5px solid var(--ajrak-gold); overflow: hidden; text-align: center; }
+        .alert-modal-body { padding: 20px 18px; background: linear-gradient(180deg, #FFFFFF 0%, var(--ajrak-cream) 100%); }
+        .alert-modal-title { font-size: 18px; font-weight: 800; color: var(--ajrak-red); margin-bottom: 6px; }
+        .alert-modal-text { font-size: 13.5px; color: var(--ajrak-blue); line-height: 1.55; margin-bottom: 16px; white-space: pre-line; }
+        .alert-modal-btn-row { display: flex; justify-content: center; gap: 10px; }
+        .alert-modal-ok-btn { background: var(--ajrak-blue); color: #FFFFFF; border: 1.5px solid var(--ajrak-gold); padding: 8px 26px; border-radius: 22px; font-weight: bold; cursor: pointer; }
+        .alert-modal-cancel-btn { background: #EAE2D3; color: var(--ajrak-blue); border: 1.5px solid #C8BEB0; padding: 8px 20px; border-radius: 22px; font-weight: bold; cursor: pointer; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <audio id="remote-call-audio" autoplay playsinline></audio>
+
+    <div id="voice-call-overlay" class="voice-call-overlay hidden">
+        <div style="font-size:13px; letter-spacing:1px; opacity:0.85;" id="call-header-tag">❖ SINDHI MESSENGER VOICE CALL ❖</div>
+        <div class="call-peer-box">
+            <div id="call-peer-avatar" class="call-avatar-lg">S</div>
+            <div id="call-peer-name" class="call-peer-name">User</div>
+            <div id="call-status-text" class="call-status-label">Calling...</div>
+        </div>
+        <div class="call-controls-row">
+            <button type="button" id="btn-call-mute" class="call-ctrl-btn call-btn-secondary" onclick="toggleCallMute()" title="Mute / Unmute">
+                <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+            </button>
+            <button type="button" id="btn-call-accept" class="call-ctrl-btn call-btn-accept hidden" onclick="acceptIncomingCall()" title="Answer Call">
+                <svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
+            </button>
+            <button type="button" id="btn-call-end" class="call-ctrl-btn call-btn-end" onclick="endVoiceCall(true)" title="End Call">
+                <svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="custom-alert-overlay" class="alert-modal-overlay hidden">
+        <div class="alert-modal-box">
+            <div class="ajrak-border-strip"></div>
+            <div class="alert-modal-body">
+                <div id="custom-alert-title" class="alert-modal-title">Notice</div>
+                <div id="custom-alert-desc" class="alert-modal-text"></div>
+                <div class="alert-modal-btn-row">
+                    <button id="custom-alert-cancel-btn" type="button" class="alert-modal-cancel-btn hidden" onclick="resolveCustomConfirm(false)">Cancel</button>
+                    <button id="custom-alert-btn" type="button" class="alert-modal-ok-btn" onclick="resolveCustomConfirm(true)">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-section" class="card">
+        <div class="ajrak-border-strip"></div>
+        <div class="card-body">
+            <div class="auth-top-lang">
+                <div class="lang-switcher">
+                    <button id="auth-btn-lang-en" class="lang-btn active" onclick="setLanguage('en')">English</button>
+                    <button id="auth-btn-lang-sd" class="lang-btn" onclick="setLanguage('sd')">سنڌي</button>
+                </div>
+            </div>
+            <h2 id="auth-title">❖ Sindhi Messenger ❖</h2>
+            <p id="auth-subtitle" class="subtitle">Login or Create Account to start chatting & calling</p>
+
+            <div class="auth-tabs">
+                <button id="tab-login" class="tab-btn active" onclick="switchTab('login')">Login</button>
+                <button id="tab-signup" class="tab-btn" onclick="switchTab('signup')">Create Account</button>
+            </div>
+
+            <div id="login-form">
+                <input type="email" id="login-email" placeholder="Enter your email address" dir="ltr">
+                <div class="password-field-wrapper">
+                    <input type="password" id="login-password" placeholder="Enter your password" dir="ltr">
+                    <button type="button" class="eye-toggle-btn" onclick="togglePassVisibility('login-password', this)">
+                        <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                    </button>
+                </div>
+                <button id="btn-login-submit" class="btn-primary" onclick="loginUser()">Login</button>
+                <button type="button" id="btn-forgot-password" class="btn-forgot-link" onclick="sendLoginForgotPassword()">🔑 Forgot Password?</button>
+            </div>
+
+            <div id="signup-form" class="hidden">
+                <input type="text" id="signup-name" placeholder="Full Name">
+                <input type="email" id="signup-email" placeholder="Email Address" dir="ltr">
+                <div class="password-field-wrapper">
+                    <input type="password" id="signup-password" placeholder="Create Password (min 6 characters)" dir="ltr">
+                    <button type="button" class="eye-toggle-btn" onclick="togglePassVisibility('signup-password', this)">
+                        <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                    </button>
+                </div>
+                <button id="btn-signup-submit" class="btn-primary" onclick="registerUser()">Sign Up & Send Verification Email</button>
+            </div>
+
+            <div id="auth-message" class="status-msg hidden"></div>
+        </div>
+    </div>
+
+    <div id="messages-app-section" class="hidden">
+        <div class="ajrak-border-strip"></div>
+        <div class="msg-section-topbar">
+            <h3 id="modal-messages-title">💬 Sindhi Messenger</h3>
+            <div class="topbar-right-actions">
+                <span id="msg-badge" class="badge-count hidden">0</span>
+                <div class="lang-switcher">
+                    <button id="btn-lang-en" class="lang-btn active" onclick="setLanguage('en')">English</button>
+                    <button id="btn-lang-sd" class="lang-btn" onclick="setLanguage('sd')">سنڌي</button>
+                </div>
+                <button type="button" class="logout-icon-btn" onclick="logoutUser()" title="Logout" aria-label="Logout">
+                    <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="chat-friends-view">
+            <div class="chat-search-box">
+                <input type="text" id="chat-contact-search" placeholder="Search user by name or email..." oninput="renderChatFriendsList()" style="margin-bottom:0;">
+            </div>
+            <div id="popup-chat-friends-list"></div>
+        </div>
+
+        <div id="chat-conversation-view" class="hidden">
+            <div class="wa-chat-wrapper">
+                <div id="wa-sel-bar" class="wa-chat-topbar hidden" style="justify-content:space-between;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <button type="button" class="wa-back-btn" onclick="clearMsgSelection()">←</button>
+                        <span style="font-weight:bold; font-size:17px;">1</span>
+                    </div>
+                    <div class="wa-sel-actions">
+                        <button type="button" id="wa-act-info" onclick="msgActionInfo()" title="Info">ⓘ</button>
+                        <button type="button" id="wa-act-reply" onclick="msgActionReply()" title="Reply">↩</button>
+                        <button type="button" id="wa-act-copy" onclick="msgActionCopy()" title="Copy">📋</button>
+                        <button type="button" onclick="msgActionDelete()" title="Delete">🗑</button>
+                        <button type="button" id="wa-act-forward" onclick="msgActionForward()" title="Forward">↪</button>
+                    </div>
+                </div>
+
+                <div id="wa-react-bar" class="hidden">
+                    <button type="button" onclick="msgReact('👍')">👍</button>
+                    <button type="button" onclick="msgReact('❤️')">❤️</button>
+                    <button type="button" onclick="msgReact('😂')">😂</button>
+                    <button type="button" onclick="msgReact('😮')">😮</button>
+                    <button type="button" onclick="msgReact('😢')">😢</button>
+                    <button type="button" onclick="msgReact('🙏')">🙏</button>
+                    <button type="button" class="wa-react-plus" onclick="msgReactMore()">+</button>
+                </div>
+
+                <div id="wa-main-topbar" class="wa-chat-topbar">
+                    <button type="button" class="wa-back-btn" onclick="backToChatFriendsList()">←</button>
+                    <div id="wa-active-friend-avatar" class="mini-avatar" style="width:34px; height:34px; font-size:14px;"></div>
+                    <div id="wa-active-friend-name" class="wa-chat-topbar-name">Friend</div>
+                    <button type="button" class="wa-call-header-btn" onclick="startVoiceCall()" title="Voice Call" aria-label="Voice Call">
+                        <svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
+                    </button>
+                </div>
+
+                <div id="wa-messages-container" class="wa-messages-area"></div>
+                <div id="wa-reply-bar" class="hidden"></div>
+
+                <div id="wa-attach-menu" class="hidden">
+                    <button type="button" class="wa-att-item" onclick="pickAttach('gallery')">
+                        <span class="ic" style="background:#AC44CF"><svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></span>
+                        <span data-wa="waGallery">Gallery</span>
+                    </button>
+                    <button type="button" class="wa-att-item" onclick="pickAttach('camera')">
+                        <span class="ic" style="background:#D3396D"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg></span>
+                        <span data-wa="waCamera">Camera</span>
+                    </button>
+                    <button type="button" class="wa-att-item" onclick="pickAttach('document')">
+                        <span class="ic" style="background:#5157AE"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></span>
+                        <span data-wa="waDocument">Document</span>
+                    </button>
+                    <button type="button" class="wa-att-item" onclick="pickAttach('location')">
+                        <span class="ic" style="background:#1FA855"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></span>
+                        <span data-wa="waLocation">Location</span>
+                    </button>
+                </div>
+
+                <input type="file" id="wa-file-gallery" accept="image/*" class="hidden">
+                <input type="file" id="wa-file-camera" accept="image/*" capture="environment" class="hidden">
+                <input type="file" id="wa-file-document" class="hidden">
+
+                <form class="wa-input-bar" id="wa-input-form" onsubmit="sendChatMessage(event)">
+                    <div class="wa-input-wrap">
+                        <input type="text" id="wa-chat-input" placeholder="Type a message..." autocomplete="off">
+                        <button type="button" class="wa-attach-btn" onclick="toggleAttachMenu()" title="Attach">
+                            <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg>
+                        </button>
+                    </div>
+                    <button type="submit" id="wa-send-btn" class="wa-send-btn hidden" title="Send">
+                        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                    </button>
+                    <button type="button" id="wa-mic-btn" class="wa-send-btn" title="Voice message" onclick="startVoiceRecord()">
+                        <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+                    </button>
+                </form>
+
+                <div id="wa-rec-bar" class="hidden">
+                    <button type="button" class="wa-rec-cancel" onclick="stopVoiceRecord(false)" title="Cancel">🗑</button>
+                    <div class="wa-rec-info">
+                        <span class="wa-rec-dot"></span>
+                        <span id="wa-rec-time">0:00</span>
+                        <span style="color:#667781;font-size:13px;" data-wa="waRecording">Recording…</span>
+                    </div>
+                    <button type="button" class="wa-send-btn" onclick="stopVoiceRecord(true)" title="Send">
+                        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import {
+            initializeAuth,
+            indexedDBLocalPersistence,
+            browserLocalPersistence,
+            getAuth,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signInWithCustomToken,
+            sendPasswordResetEmail,
+            updateProfile,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import {
+            initializeFirestore,
+            persistentLocalCache,
+            persistentMultipleTabManager,
+            CACHE_SIZE_UNLIMITED,
+            getFirestore,
+            collection,
+            addDoc,
+            onSnapshot,
+            query,
+            where,
+            doc,
+            setDoc,
+            getDoc,
+            updateDoc,
+            arrayUnion,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
+            });
+        }
+
+        const DRIVE_URLS = [
+            "https://script.google.com/macros/s/AKfycbyQZISldGyttphX2f31WoaxT1Yp0d-os7--AV3IRYFzTe_Z5tEtqYUB5nHaTK941Y1v/exec"
+        ];
+        const PUSH_SCRIPT_URL = DRIVE_URLS[0];
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDCBKKetL3qfC-pwMa9ytWCkfrEMq5yNCM",
+            authDomain: "sindhi-world-book.firebaseapp.com",
+            projectId: "sindhi-world-book",
+            storageBucket: "sindhi-world-book.firebasestorage.app",
+            messagingSenderId: "67009619087",
+            appId: "1:67009619087:web:2a6578fa389835f9a8fcfa"
+        };
+
+        const chatFirebaseConfig = {
+            apiKey: "AIzaSyC975mExqsV9xzx0vMzDn4YD9czuF3K7rk",
+            authDomain: "sindhi-message.firebaseapp.com",
+            projectId: "sindhi-message",
+            storageBucket: "sindhi-message.firebasestorage.app",
+            messagingSenderId: "84447271076",
+            appId: "1:84447271076:web:d4e6090534b61187c9ee31"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const chatApp = initializeApp(chatFirebaseConfig, "chat");
+
+        function makeAuth(a) {
+            try { return initializeAuth(a, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] }); }
+            catch (e) { return getAuth(a); }
+        }
+        const auth = makeAuth(app);
+        const chatAuth = makeAuth(chatApp);
+
+        let db, chatDb;
+        try {
+            db = initializeFirestore(app, {
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED })
+            });
+        } catch (e) { db = getFirestore(app); }
+
+        try {
+            chatDb = initializeFirestore(chatApp, {
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED })
+            });
+        } catch (e) { chatDb = getFirestore(chatApp); }
+
+        (function () {
+            const nativeFetch = window.fetch.bind(window);
+            window.fetch = async function (input, init) {
+                try {
+                    const url = typeof input === "string" ? input : (input && input.url) || "";
+                    if (url.indexOf("https://script.google.com/macros/") === 0 && init && typeof init.body === "string") {
+                        const payload = JSON.parse(init.body);
+                        if (payload && typeof payload === "object" && !payload.idToken && auth.currentUser) {
+                            payload.idToken = await auth.currentUser.getIdToken();
+                            init = Object.assign({}, init, { body: JSON.stringify(payload) });
+                        }
+                    }
+                } catch (e) {}
+                return nativeFetch(input, init);
+            };
+        })();
+
+        const chatAuthRestored = new Promise((resolve) => {
+            const stop = onAuthStateChanged(chatAuth, () => { resolve(); setTimeout(() => { if (typeof stop === 'function') stop(); }, 0); });
+        });
+        let chatAuthJob = null;
+
+        function ensureChatAuth() {
+            const user = auth.currentUser;
+            if (!user) return Promise.reject(new Error('signed out'));
+            if (chatAuthJob && chatAuthJob.uid === user.uid) return chatAuthJob.promise;
+            const job = { uid: user.uid };
+            job.promise = (async () => {
+                await chatAuthRestored;
+                if (chatAuth.currentUser && chatAuth.currentUser.uid === user.uid) return;
+                if (chatAuth.currentUser) await signOut(chatAuth);
+                const idToken = await user.getIdToken();
+                const res = await fetch(PUSH_SCRIPT_URL, {
+                    method: "POST",
+                    redirect: "follow",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "chat_token", idToken: idToken })
+                });
+                const j = JSON.parse(await res.text());
+                if (j.status !== "success" || !j.token) throw new Error(j.message || "chat login failed");
+                if (!auth.currentUser || auth.currentUser.uid !== user.uid) throw new Error('signed out');
+                await signInWithCustomToken(chatAuth, j.token);
+            })().finally(() => { if (chatAuthJob === job) chatAuthJob = null; });
+            chatAuthJob = job;
+            return job.promise;
+        }
+
+        const translations = {
+            en: {
+                dir: "ltr",
+                authTitle: "❖ Sindhi Messenger ❖",
+                subtitle: "Login or Create Account to start chatting & calling",
+                tabLogin: "Login",
+                tabSignup: "Create Account",
+                loginEmail: "Enter your email address",
+                loginPass: "Enter your password",
+                btnLogin: "Login",
+                forgotPassBtn: "🔑 Forgot Password?",
+                forgotEnterEmail: "Please enter your registered email address in the email box above first.",
+                resetMailSentSuccess: "Password reset link has been sent to your email!",
+                signupName: "Full Name",
+                signupEmail: "Email Address",
+                signupPass: "Create Password (min 6 characters)",
+                btnSignup: "Sign Up & Send Verification Email",
+                msgSignupInvalid: "Please enter your full name, a valid email, and a password of at least 6 characters.",
+                msgSignupSuccess: "Account created! A verification link has been sent to your email. Please verify your email and then log in.",
+                msgNotVerified: "Your email is not verified yet! Please check your email and click the verification link first.",
+                invalidLoginTitle: "Invalid Email / Password",
+                invalidLoginDesc: "The email or password is incorrect. Please try again.",
+                noInternetTitle: "No Internet Connection",
+                noInternetDesc: "Please check your Wi-Fi or Mobile Data connection.",
+                modalMessagesTitle: "💬 Sindhi Messenger",
+                searchPlaceholder: "Search user by name or email...",
+                chatInputPlaceholder: "Type a message...",
+                noChatMessages: "No messages yet. Say Salam! 👋",
+                tapToChat: "Tap to chat",
+                youPrefix: "You: ",
+                noFriends: "No users found to chat with.",
+                callTag: "❖ SINDHI MESSENGER VOICE CALL ❖",
+                callCalling: "Calling...",
+                callRinging: "Ringing...",
+                callIncoming: "Incoming Voice Call...",
+                callConnecting: "Connecting...",
+                callEnded: "Call Ended",
+                callDeclined: "Call Declined",
+                callBusy: "User is on another call",
+                callMicErr: "Microphone permission required for voice call",
+                callLogOut: "📞 Outgoing voice call",
+                callLogIn: "📞 Incoming voice call",
+                callLogMissed: "📵 Missed voice call",
+                waGallery: "Gallery",
+                waCamera: "Camera",
+                waDocument: "Document",
+                waLocation: "Location",
+                waRecording: "Recording…",
+                waSending: "Sending...",
+                waCouldNotSend: "Could not send",
+                waFileTooLarge: "File too large (max 10 MB)",
+                waGettingLoc: "Getting your location...",
+                waLocDenied: "Location permission denied",
+                waLocUnsupported: "Location not supported",
+                waLocSendFail: "Could not send location",
+                waMicDenied: "Microphone permission denied",
+                waRecUnsupported: "Voice recording not supported",
+                waRecShort: "Recording too short",
+                waSendingVoice: "Sending voice message...",
+                waVoiceSendFail: "Could not send voice message",
+                waVoiceLoadFail: "Could not load voice message",
+                waSharedLoc: "Shared location",
+                waOpenMaps: "Open in Maps",
+                waTapOpen: "Tap to open",
+                waLblPhoto: "📷 Photo",
+                waLblVoice: "🎤 Voice message",
+                waLblLoc: "📍 Location",
+                waCancel: "Cancel",
+                waDelMsgTitle: "Delete message?",
+                waDelForMe: "Delete for me",
+                waDelForAll: "Delete for everyone",
+                waDelMsgFail: "Could not delete",
+                waDeletedMsg: "🚫 This message was deleted",
+                waCopied: "Copied",
+                waForwardTo: "Forward to...",
+                waNoFriendsFwd: "No users to forward to",
+                waForwardedTo: "Forwarded to",
+                waForwardedLbl: "Forwarded",
+                waReactFail: "Could not react",
+                waMsgInfo: "Message info",
+                waSentBy: "Sent by",
+                waSent: "Sent",
+                waDelivered: "Delivered",
+                waRead: "Read",
+                waYou: "You",
+                waUser: "User",
+                waNotDelivered: "Not delivered yet",
+                waNotRead: "Not read yet",
+                waClose: "Close",
+                alertOkBtn: "OK"
+            },
+            sd: {
+                dir: "rtl",
+                authTitle: "❖ سنڌي ميسينجر ❖",
+                subtitle: "ڳالهه ٻولهه ۽ وائس ڪال لاءِ لاگ ان ڪريو يا نئون اڪائونٽ ٺاهيو",
+                tabLogin: "لاگ ان ڪريو",
+                tabSignup: "نئون اڪائونٽ ٺاهيو",
+                loginEmail: "پنهنجو اي ميل ايڊريس لکو",
+                loginPass: "پنهنجو پاسورڊ لکو",
+                btnLogin: "لاگ ان ڪريو",
+                forgotPassBtn: "🔑 پاسورڊ وسري ويو؟",
+                forgotEnterEmail: "مهرباني ڪري پهرين مٿي اي ميل واري خاني ۾ پنهنجو اي ميل لکو.",
+                resetMailSentSuccess: "توهان جي اي ميل تي پاسورڊ ري سيٽ لنڪ موڪليو ويو آهي!",
+                signupName: "توهان جو پورو نالو",
+                signupEmail: "اي ميل ايڊريس",
+                signupPass: "نئون پاسورڊ (گهٽ ۾ گهٽ 6 اکر)",
+                btnSignup: "اڪائونٽ ٺاهيو ۽ تصديقي اي ميل موڪليو",
+                msgSignupInvalid: "مهرباني ڪري پورو نالو، صحيح اي ميل ۽ گهٽ ۾ گهٽ 6 اکرن جو پاسورڊ لکو.",
+                msgSignupSuccess: "اڪائونٽ ٺهي ويو آهي! توهان جي اي ميل تي تصديقي لنڪ موڪليو ويو آهي. لنڪ تي ڪلڪ ڪري تصديق ڪريو ۽ پوءِ لاگ ان ڪريو.",
+                msgNotVerified: "توهان جي اي ميل اڃا تائين تصديق ٿيل ناهي! مهرباني ڪري پهرين اي ميل ۾ موڪليل لنڪ تي ڪلڪ ڪريو.",
+                invalidLoginTitle: "غلط اي ميل يا پاسورڊ!",
+                invalidLoginDesc: "توهان جو لکيل اي ميل يا پاسورڊ درست ناهي.",
+                noInternetTitle: "انٽرنيٽ ڪنيڪشن ناهي!",
+                noInternetDesc: "مهرباني ڪري پنهنجو وائي فائي يا موبائيل ڊيٽا چيڪ ڪريو.",
+                modalMessagesTitle: "💬 سنڌي ميسينجر",
+                searchPlaceholder: "نالو يا اي ميل لکي ڳوليو...",
+                chatInputPlaceholder: "پيغام لکو...",
+                noChatMessages: "اڃا تائين ڪو به پيغام ناهي. سلام موڪليو! 👋",
+                tapToChat: "ڳالهه ٻولهه لاءِ ڪلڪ ڪريو",
+                youPrefix: "توهان: ",
+                noFriends: "ڳالهه ٻولهه لاءِ ڪو به صارف نه مليو.",
+                callTag: "❖ سنڌي ميسينجر وائس ڪال ❖",
+                callCalling: "ڪال ملائي پئي وڃي...",
+                callRinging: "گهنٽي وڄي رهي آهي...",
+                callIncoming: "وائس ڪال اچي رهي آهي...",
+                callConnecting: "ڳنڍجي رهيو آهي...",
+                callEnded: "ڪال ختم ٿي وئي",
+                callDeclined: "ڪال رد ڪئي وئي",
+                callBusy: "صارف ٻي ڪال تي مصروف آهي",
+                callMicErr: "وائس ڪال لاءِ مائيڪروفون جي اجازت ضروري آهي",
+                callLogOut: "📞 وائس ڪال ڪئي وئي",
+                callLogIn: "📞 آيل وائس ڪال",
+                callLogMissed: "📵 مس ٿيل وائس ڪال",
+                waGallery: "گيلري",
+                waCamera: "ڪئميرا",
+                waDocument: "دستاويز",
+                waLocation: "لوڪيشن",
+                waRecording: "رڪارڊنگ ٿي رهي آهي…",
+                waSending: "موڪلي پئي وڃي...",
+                waCouldNotSend: "موڪلي نه سگهيو",
+                waFileTooLarge: "فائل تمام وڏي آهي (وڌ ۾ وڌ 10 MB)",
+                waGettingLoc: "لوڪيشن ورتي پئي وڃي...",
+                waLocDenied: "لوڪيشن جي اجازت ناهي",
+                waLocUnsupported: "لوڪيشن سپورٽ ناهي",
+                waLocSendFail: "لوڪيشن موڪلي نه سگهيو",
+                waMicDenied: "مائيڪروفون جي اجازت ناهي",
+                waRecUnsupported: "آواز رڪارڊ ڪرڻ سپورٽ ناهي",
+                waRecShort: "رڪارڊنگ تمام ننڍي آهي",
+                waSendingVoice: "آواز وارو پيغام موڪليو پيو وڃي...",
+                waVoiceSendFail: "آواز وارو پيغام موڪلي نه سگهيو",
+                waVoiceLoadFail: "آواز لوڊ نه ٿي سگهيو",
+                waSharedLoc: "شيئر ڪيل لوڪيشن",
+                waOpenMaps: "نقشي ۾ کوليو",
+                waTapOpen: "کولڻ لاءِ ڪلڪ ڪريو",
+                waLblPhoto: "📷 تصوير",
+                waLblVoice: "🎤 آواز وارو پيغام",
+                waLblLoc: "📍 لوڪيشن",
+                waCancel: "رد ڪريو",
+                waDelMsgTitle: "پيغام ڊليٽ ڪجي؟",
+                waDelForMe: "مون لاءِ ڊليٽ ڪريو",
+                waDelForAll: "سڀني لاءِ ڊليٽ ڪريو",
+                waDelMsgFail: "ڊليٽ نه ٿي سگهيو",
+                waDeletedMsg: "🚫 هي پيغام ڊليٽ ڪيو ويو",
+                waCopied: "ڪاپي ٿي ويو",
+                waForwardTo: "فارورڊ ڪريو...",
+                waNoFriendsFwd: "فارورڊ ڪرڻ لاءِ ڪو ناهي",
+                waForwardedTo: "فارورڊ ڪيو ويو:",
+                waForwardedLbl: "فارورڊ ٿيل",
+                waReactFail: "ريئڪٽ نه ٿي سگهيو",
+                waMsgInfo: "پيغام جي معلومات",
+                waSentBy: "موڪليندڙ",
+                waSent: "موڪليو ويو",
+                waDelivered: "پهچايو ويو",
+                waRead: "پڙهيو ويو",
+                waYou: "توهان",
+                waUser: "يوزر",
+                waNotDelivered: "اڃا نه پهتو آهي",
+                waNotRead: "اڃا نه پڙهيو ويو آهي",
+                waClose: "بند ڪريو",
+                alertOkBtn: "ٺيڪ آهي"
+            }
+        };
+
+        let currentLang = localStorage.getItem('sb_lang') || 'en';
+        let currentUserObj = null;
+        let myFriendsList = [];
+        let allUsersList = [];
+        let allMyMessages = [];
+        let activeChatFriendUid = null;
+        let unsubscribeUsers = null;
+        let unsubscribeMyProfile = null;
+        let unsubscribeMessages = null;
+        let selectedMsgId = null;
+        let replyingTo = null;
+        let customConfirmResolver = null;
+
+        const ICON_EYE_OPEN = `<svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>`;
+        const ICON_EYE_CLOSED = `<svg viewBox="0 0 24 24"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27z"/></svg>`;
+
+        function wl(key) {
+            return (translations[currentLang] && translations[currentLang][key]) || translations.en[key] || key;
+        }
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+        function getAvatarHTML(photoUrl, name) {
+            if (photoUrl) return `<img src="${escapeHTML(photoUrl)}" alt="Avatar">`;
+            return name ? escapeHTML(name.charAt(0)) : 'S';
+        }
+
+        window.togglePassVisibility = function(inputId, btnEl) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            if (input.type === "password") {
+                input.type = "text";
+                btnEl.innerHTML = ICON_EYE_CLOSED;
+            } else {
+                input.type = "password";
+                btnEl.innerHTML = ICON_EYE_OPEN;
+            }
+        };
+
+        window.showCustomAlert = function(title, desc, btnLabel) {
+            const t = translations[currentLang];
+            customConfirmResolver = null;
+            document.getElementById('custom-alert-cancel-btn').classList.add('hidden');
+            document.getElementById('custom-alert-title').innerText = title || 'Notice';
+            document.getElementById('custom-alert-desc').innerText = desc || '';
+            document.getElementById('custom-alert-btn').innerText = btnLabel || t.alertOkBtn;
+            document.getElementById('custom-alert-overlay').classList.remove('hidden');
+        };
+
+        window.resolveCustomConfirm = function(result) {
+            document.getElementById('custom-alert-overlay').classList.add('hidden');
+            if (typeof customConfirmResolver === 'function') {
+                const fn = customConfirmResolver;
+                customConfirmResolver = null;
+                fn(Boolean(result));
+            }
+        };
+
+        window.setLanguage = function(lang) {
+            currentLang = lang;
+            localStorage.setItem('sb_lang', lang);
+            const t = translations[lang];
+            document.documentElement.lang = lang;
+            document.documentElement.dir = t.dir;
+
+            ['btn-lang-en', 'auth-btn-lang-en'].forEach(id => document.getElementById(id)?.classList.toggle('active', lang === 'en'));
+            ['btn-lang-sd', 'auth-btn-lang-sd'].forEach(id => document.getElementById(id)?.classList.toggle('active', lang === 'sd'));
+
+            document.getElementById('auth-title').innerText = t.authTitle;
+            document.getElementById('auth-subtitle').innerText = t.subtitle;
+            document.getElementById('tab-login').innerText = t.tabLogin;
+            document.getElementById('tab-signup').innerText = t.tabSignup;
+            document.getElementById('login-email').placeholder = t.loginEmail;
+            document.getElementById('login-password').placeholder = t.loginPass;
+            document.getElementById('btn-login-submit').innerText = t.btnLogin;
+            document.getElementById('btn-forgot-password').innerText = t.forgotPassBtn;
+            document.getElementById('signup-name').placeholder = t.signupName;
+            document.getElementById('signup-email').placeholder = t.signupEmail;
+            document.getElementById('signup-password').placeholder = t.signupPass;
+            document.getElementById('btn-signup-submit').innerText = t.btnSignup;
+            document.getElementById('modal-messages-title').innerText = t.modalMessagesTitle;
+            document.getElementById('chat-contact-search').placeholder = t.searchPlaceholder;
+            document.getElementById('wa-chat-input').placeholder = t.chatInputPlaceholder;
+            document.getElementById('call-header-tag').innerText = t.callTag;
+            document.querySelectorAll('[data-wa]').forEach(el => { el.textContent = wl(el.dataset.wa); });
+            if (currentUserObj) {
+                if (activeChatFriendUid) renderActiveChatMessages();
+                else renderChatFriendsList();
+            }
+        };
+
+        window.switchTab = function(tab) {
+            document.getElementById('auth-message').classList.add('hidden');
+            const isLogin = tab === 'login';
+            document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+            document.getElementById('signup-form').classList.toggle('hidden', isLogin);
+            document.getElementById('tab-login').classList.toggle('active', isLogin);
+            document.getElementById('tab-signup').classList.toggle('active', !isLogin);
+        };
+
+        function showMessage(text, isError = false) {
+            const msgBox = document.getElementById('auth-message');
+            msgBox.innerText = text;
+            msgBox.className = `status-msg ${isError ? 'status-error' : 'status-success'}`;
+            msgBox.classList.remove('hidden');
+        }
+
+        async function sendStyledVerificationEmail(emailStr, nameStr, uidStr) {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const verDoc = await addDoc(collection(db, "email_verifications"), {
+                uid: uidStr || null,
+                email: (emailStr || "").trim().toLowerCase(),
+                name: nameStr || "User",
+                verified: false,
+                expiresAt: Date.now() + (24 * 60 * 60 * 1000)
+            });
+            const verifyUrl = `${baseUrl}?verifyToken=${encodeURIComponent(verDoc.id)}`;
+            await fetch(DRIVE_URLS[0], {
+                method: "POST",
+                redirect: "follow",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    action: "send_verification_email",
+                    email: emailStr,
+                    name: nameStr || "User",
+                    verifyUrl: verifyUrl
+                })
+            });
+        }
+
+        (async function checkUrlVerifyToken() {
+            const verifyToken = new URLSearchParams(window.location.search).get('verifyToken');
+            if (!verifyToken) return;
+            try {
+                const verRef = doc(db, "email_verifications", verifyToken);
+                const verSnap = await getDoc(verRef);
+                if (verSnap.exists() && Date.now() <= (verSnap.data().expiresAt || 0)) {
+                    const vData = verSnap.data();
+                    await updateDoc(verRef, { verified: true }).catch(() => {});
+                    if (vData.uid) {
+                        await setDoc(doc(db, "users", vData.uid), { emailVerifiedCustom: true }, { merge: true }).catch(() => {});
+                    }
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                    showMessage(currentLang === 'sd'
+                        ? "توهان جي اي ميل تصديق ٿي وئي آهي! هاڻي لاگ ان ڪريو."
+                        : "Your email has been verified! You can now log in.", false);
+                }
+            } catch (e) {}
+        })();
+
+        window.registerUser = async function() {
+            const t = translations[currentLang];
+            if (!navigator.onLine) { showCustomAlert(t.noInternetTitle, t.noInternetDesc); return; }
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value;
+            if (!name || !email || password.length < 6) {
+                showMessage(t.msgSignupInvalid, true);
+                return;
+            }
+            const btn = document.getElementById('btn-signup-submit');
+            btn.disabled = true;
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                await updateProfile(cred.user, { displayName: name });
+                await setDoc(doc(db, "users", cred.user.uid), {
+                    uid: cred.user.uid,
+                    name: name,
+                    email: email.toLowerCase(),
+                    photoUrl: null,
+                    profilePrivacy: "public",
+                    friendsPrivacy: "public",
+                    friends: [],
+                    friendRequests: []
+                });
+                await sendStyledVerificationEmail(email, name, cred.user.uid).catch(() => {});
+                await signOut(auth);
+                switchTab('login');
+                showMessage(t.msgSignupSuccess, false);
+            } catch (err) {
+                showMessage(err.message, true);
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.loginUser = async function() {
+            const t = translations[currentLang];
+            if (!navigator.onLine) { showCustomAlert(t.noInternetTitle, t.noInternetDesc); return; }
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            if (!email || !password) {
+                showCustomAlert(t.invalidLoginTitle, t.invalidLoginDesc);
+                return;
+            }
+            const btn = document.getElementById('btn-login-submit');
+            btn.disabled = true;
+            try {
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                const uSnap = await getDoc(doc(db, "users", cred.user.uid)).catch(() => null);
+                const isCustomVer = Boolean(uSnap && uSnap.exists() && uSnap.data().emailVerifiedCustom === true);
+                if (!cred.user.emailVerified && !isCustomVer) {
+                    await signOut(auth);
+                    showMessage(t.msgNotVerified, true);
+                }
+            } catch (err) {
+                showCustomAlert(t.invalidLoginTitle, t.invalidLoginDesc);
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.sendLoginForgotPassword = async function() {
+            const t = translations[currentLang];
+            const email = document.getElementById('login-email').value.trim();
+            if (!email) { showMessage(t.forgotEnterEmail, true); return; }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showMessage(t.resetMailSentSuccess, false);
+            } catch (err) {
+                showMessage(err.message, true);
+            }
+        };
+
+        window.logoutUser = async function() {
+            endVoiceCall(false);
+            if (unsubscribeUsers) unsubscribeUsers();
+            if (unsubscribeMyProfile) unsubscribeMyProfile();
+            if (unsubscribeMessages) unsubscribeMessages();
+            if (unsubscribeIncomingCalls) unsubscribeIncomingCalls();
+            activeChatFriendUid = null;
+            allMyMessages = [];
+            await signOut(chatAuth).catch(() => {});
+            await signOut(auth);
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const uRef = doc(db, "users", user.uid);
+                const uSnap = await getDoc(uRef).catch(() => null);
+                const isCustomVer = Boolean(uSnap && uSnap.exists() && uSnap.data().emailVerifiedCustom === true);
+                if (!user.emailVerified && !isCustomVer) {
+                    document.getElementById('auth-section').classList.remove('hidden');
+                    document.getElementById('messages-app-section').classList.add('hidden');
+                    return;
+                }
+                const displayName = user.displayName || user.email.split('@')[0];
+                currentUserObj = { uid: user.uid, name: displayName, email: user.email, photoUrl: null };
+                if (uSnap && !uSnap.exists()) {
+                    await setDoc(uRef, {
+                        uid: user.uid,
+                        name: displayName,
+                        email: user.email.toLowerCase(),
+                        photoUrl: null,
+                        friends: [],
+                        friendRequests: []
+                    }).catch(() => {});
+                }
+                document.getElementById('auth-section').classList.add('hidden');
+                document.getElementById('messages-app-section').classList.remove('hidden');
+
+                listenToMyProfile();
+                listenToAllUsers();
+                ensureChatAuth().then(() => {
+                    listenToMessages();
+                    listenToIncomingCalls();
+                }).catch(() => {});
+                backToChatFriendsList();
+            } else {
+                currentUserObj = null;
+                document.getElementById('messages-app-section').classList.add('hidden');
+                document.getElementById('auth-section').classList.remove('hidden');
+            }
+        });
+
+        const rtcConfig = {
+            iceServers: [
+                { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }
+            ]
+        };
+
+        let callState = {
+            active: false,
+            callId: null,
+            role: null,
+            peerUid: null,
+            pc: null,
+            localStream: null,
+            muted: false,
+            unsubCallDoc: null,
+            unsubCandidates: null,
+            timerInterval: null,
+            connectedAt: 0,
+            ringAudioCtx: null,
+            ringInterval: null
+        };
+        let unsubscribeIncomingCalls = null;
+
+        function startRingtone(isIncoming) {
+            stopRingtone();
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                callState.ringAudioCtx = ctx;
+                const playTone = () => {
+                    if (!callState.ringAudioCtx) return;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(isIncoming ? 520 : 440, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.65);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.65);
+                };
+                playTone();
+                callState.ringInterval = setInterval(playTone, isIncoming ? 1400 : 2200);
+            } catch (e) {}
+        }
+
+        function stopRingtone() {
+            if (callState.ringInterval) { clearInterval(callState.ringInterval); callState.ringInterval = null; }
+            if (callState.ringAudioCtx) { try { callState.ringAudioCtx.close(); } catch (e) {} callState.ringAudioCtx = null; }
+        }
+
+        function showCallUI(peerUser, statusText, showAcceptBtn) {
+            document.getElementById('call-header-tag').innerText = wl('callTag');
+            document.getElementById('call-peer-avatar').innerHTML = getAvatarHTML(peerUser?.photoUrl, peerUser?.name || 'U');
+            document.getElementById('call-peer-name').innerText = peerUser?.name || wl('waUser');
+            document.getElementById('call-status-text').innerText = statusText;
+            document.getElementById('btn-call-accept').classList.toggle('hidden', !showAcceptBtn);
+            document.getElementById('btn-call-mute').classList.remove('active');
+            document.getElementById('voice-call-overlay').classList.remove('hidden');
+        }
+
+        function startCallDurationTimer() {
+            if (callState.timerInterval) clearInterval(callState.timerInterval);
+            callState.connectedAt = Date.now();
+            callState.timerInterval = setInterval(() => {
+                const sec = Math.floor((Date.now() - callState.connectedAt) / 1000);
+                document.getElementById('call-status-text').innerText = waFmtDur(sec);
+            }, 1000);
+        }
+
+        window.toggleCallMute = function() {
+            if (!callState.localStream) return;
+            callState.muted = !callState.muted;
+            callState.localStream.getAudioTracks().forEach(track => { track.enabled = !callState.muted; });
+            document.getElementById('btn-call-mute').classList.toggle('active', callState.muted);
+        };
+
+        async function cleanupCallResources() {
+            stopRingtone();
+            if (callState.timerInterval) { clearInterval(callState.timerInterval); callState.timerInterval = null; }
+            if (callState.unsubCallDoc) { try { callState.unsubCallDoc(); } catch (e) {} callState.unsubCallDoc = null; }
+            if (callState.unsubCandidates) { try { callState.unsubCandidates(); } catch (e) {} callState.unsubCandidates = null; }
+            if (callState.pc) { try { callState.pc.close(); } catch (e) {} callState.pc = null; }
+            if (callState.localStream) {
+                callState.localStream.getTracks().forEach(t => t.stop());
+                callState.localStream = null;
+            }
+            const audioEl = document.getElementById('remote-call-audio');
+            if (audioEl) audioEl.srcObject = null;
+            callState.active = false;
+            callState.callId = null;
+            callState.role = null;
+            callState.peerUid = null;
+            callState.muted = false;
+            callState.connectedAt = 0;
+        }
+
+        window.endVoiceCall = async function(notifyPeer = true) {
+            const cId = callState.callId;
+            const pUid = callState.peerUid;
+            const role = callState.role;
+            const wasConnected = callState.connectedAt > 0;
+            const durSec = wasConnected ? Math.max(1, Math.floor((Date.now() - callState.connectedAt) / 1000)) : 0;
+
+            if (notifyPeer && cId) {
+                await updateDoc(doc(chatDb, "calls", cId), {
+                    status: wasConnected ? "ended" : (role === "callee" ? "declined" : "missed"),
+                    endedAt: Date.now()
+                }).catch(() => {});
+            }
+
+            if (notifyPeer && role === "caller" && pUid) {
+                const summaryText = wasConnected
+                    ? `${wl('callLogOut')} (${waFmtDur(durSec)})`
+                    : wl('callLogMissed');
+                sendMessageCore(pUid, summaryText).catch(() => {});
+            }
+
+            await cleanupCallResources();
+            document.getElementById('voice-call-overlay').classList.add('hidden');
+        };
+
+        window.startVoiceCall = async function() {
+            if (!activeChatFriendUid || !currentUserObj || callState.active) return;
+            const peerUser = getChatUser(activeChatFriendUid);
+            if (!peerUser || peerUser.deleted) return;
+
+            let stream;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            } catch (e) {
+                waToast(wl('callMicErr'));
+                return;
+            }
+
+            await ensureChatAuth();
+            callState.active = true;
+            callState.role = 'caller';
+            callState.peerUid = activeChatFriendUid;
+            callState.localStream = stream;
+
+            showCallUI(peerUser, wl('callCalling'), false);
+            startRingtone(false);
+
+            const pc = new RTCPeerConnection(rtcConfig);
+            callState.pc = pc;
+            stream.getTracks().forEach(track => pc.addTrack(track, stream));
+
+            pc.ontrack = (event) => {
+                const audioEl = document.getElementById('remote-call-audio');
+                if (audioEl && event.streams[0]) {
+                    audioEl.srcObject = event.streams[0];
+                    audioEl.play().catch(() => {});
+                }
+            };
+
+            const callRef = await addDoc(collection(chatDb, "calls"), {
+                callerId: currentUserObj.uid,
+                callerName: currentUserObj.name || "User",
+                calleeId: activeChatFriendUid,
+                status: "ringing",
+                createdAtMs: Date.now()
+            });
+            callState.callId = callRef.id;
+
+            const callerCandidatesCol = collection(chatDb, "calls", callRef.id, "callerCandidates");
+            pc.onicecandidate = (event) => {
+                if (event.candidate) {
+                    addDoc(callerCandidatesCol, event.candidate.toJSON()).catch(() => {});
+                }
+            };
+
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            await updateDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
+
+            const rData = allUsersList.find(u => u.uid === activeChatFriendUid);
+            const rawTokens = rData?.lastFcmToken ? [rData.lastFcmToken] : (Array.isArray(rData?.fcmTokens) ? rData.fcmTokens.slice(-1) : []);
+            if (rawTokens.length > 0) {
+                fetch(PUSH_SCRIPT_URL, {
+                    method: "POST",
+                    redirect: "follow",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "send_fcm_push",
+                        tokens: rawTokens,
+                        senderName: currentUserObj.name || "Sindhi Messenger",
+                        messageText: "📞 Incoming Voice Call..."
+                    })
+                }).catch(() => {});
+            }
+
+            let answerApplied = false;
+            callState.unsubCallDoc = onSnapshot(callRef, async (snap) => {
+                if (!snap.exists()) return;
+                const d = snap.data();
+                if (d.answer && !answerApplied && pc.signalingState !== "closed") {
+                    answerApplied = true;
+                    stopRingtone();
+                    await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
+                    startCallDurationTimer();
+                }
+                if (d.status === "declined" || d.status === "ended" || d.status === "missed") {
+                    document.getElementById('call-status-text').innerText = d.status === "declined" ? wl('callDeclined') : wl('callEnded');
+                    setTimeout(async () => {
+                        await cleanupCallResources();
+                        document.getElementById('voice-call-overlay').classList.add('hidden');
+                    }, 900);
+                }
+            });
+
+            const calleeCandidatesCol = collection(chatDb, "calls", callRef.id, "calleeCandidates");
+            callState.unsubCandidates = onSnapshot(calleeCandidatesCol, (snap) => {
+                snap.docChanges().forEach((change) => {
+                    if (change.type === "added" && pc.signalingState !== "closed") {
+                        pc.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(() => {});
+                    }
+                });
+            });
+        };
+
+        function listenToIncomingCalls() {
+            if (!currentUserObj) return;
+            if (unsubscribeIncomingCalls) unsubscribeIncomingCalls();
+            const q = query(collection(chatDb, "calls"), where("calleeId", "==", currentUserObj.uid), where("status", "==", "ringing"));
+            unsubscribeIncomingCalls = onSnapshot(q, (snapshot) => {
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === "added") {
+                        const d = change.doc.data();
+                        if ((Date.now() - (d.createdAtMs || 0)) > 45000) return;
+                        if (callState.active) {
+                            updateDoc(doc(chatDb, "calls", change.doc.id), { status: "declined" }).catch(() => {});
+                            return;
+                        }
+                        callState.active = true;
+                        callState.role = 'callee';
+                        callState.callId = change.doc.id;
+                        callState.peerUid = d.callerId;
+
+                        const callerUser = getChatUser(d.callerId) || { uid: d.callerId, name: d.callerName || wl('waUser'), photoUrl: null };
+                        showCallUI(callerUser, wl('callIncoming'), true);
+                        startRingtone(true);
+
+                        callState.unsubCallDoc = onSnapshot(doc(chatDb, "calls", change.doc.id), async (snap) => {
+                            if (!snap.exists()) return;
+                            const st = snap.data().status;
+                            if (st === "ended" || st === "missed" || st === "declined") {
+                                document.getElementById('call-status-text').innerText = wl('callEnded');
+                                setTimeout(async () => {
+                                    await cleanupCallResources();
+                                    document.getElementById('voice-call-overlay').classList.add('hidden');
+                                }, 800);
+                            }
+                        });
+                    }
+                });
+            });
+        }
+
+        window.acceptIncomingCall = async function() {
+            if (!callState.active || !callState.callId || callState.role !== 'callee') return;
+            stopRingtone();
+            document.getElementById('btn-call-accept').classList.add('hidden');
+            document.getElementById('call-status-text').innerText = wl('callConnecting');
+
+            let stream;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            } catch (e) {
+                waToast(wl('callMicErr'));
+                await endVoiceCall(true);
+                return;
+            }
+
+            callState.localStream = stream;
+            const pc = new RTCPeerConnection(rtcConfig);
+            callState.pc = pc;
+            stream.getTracks().forEach(track => pc.addTrack(track, stream));
+
+            pc.ontrack = (event) => {
+                const audioEl = document.getElementById('remote-call-audio');
+                if (audioEl && event.streams[0]) {
+                    audioEl.srcObject = event.streams[0];
+                    audioEl.play().catch(() => {});
+                }
+            };
+
+            const callRef = doc(chatDb, "calls", callState.callId);
+            const calleeCandidatesCol = collection(chatDb, "calls", callState.callId, "calleeCandidates");
+            pc.onicecandidate = (event) => {
+                if (event.candidate) {
+                    addDoc(calleeCandidatesCol, event.candidate.toJSON()).catch(() => {});
+                }
+            };
+
+            const callSnap = await getDoc(callRef);
+            const offerData = callSnap.data()?.offer;
+            if (!offerData) {
+                await endVoiceCall(true);
+                return;
+            }
+
+            await pc.setRemoteDescription(new RTCSessionDescription(offerData));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+
+            await updateDoc(callRef, {
+                answer: { type: answer.type, sdp: answer.sdp },
+                status: "connected"
+            });
+
+            const callerCandidatesCol = collection(chatDb, "calls", callState.callId, "callerCandidates");
+            callState.unsubCandidates = onSnapshot(callerCandidatesCol, (snap) => {
+                snap.docChanges().forEach((change) => {
+                    if (change.type === "added" && pc.signalingState !== "closed") {
+                        pc.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(() => {});
+                    }
+                });
+            });
+
+            startCallDurationTimer();
+        };
+
+        function listenToMyProfile() {
+            unsubscribeMyProfile = onSnapshot(doc(db, "users", currentUserObj.uid), (docSnap) => {
+                if (!docSnap.exists()) return;
+                const d = docSnap.data();
+                if (d.name) currentUserObj.name = d.name;
+                currentUserObj.photoUrl = d.photoUrl || null;
+                myFriendsList = d.friends || [];
+                if (!activeChatFriendUid) renderChatFriendsList();
+            });
+        }
+
+        function listenToAllUsers() {
+            unsubscribeUsers = onSnapshot(collection(db, "users"), (snapshot) => {
+                allUsersList = [];
+                snapshot.forEach((docSnap) => {
+                    const uData = docSnap.data() || {};
+                    if (uData.deleted === true) return;
+                    const docUid = uData.uid || docSnap.id;
+                    if (docUid !== currentUserObj.uid) {
+                        allUsersList.push({ ...uData, uid: docUid });
+                    }
+                });
+                if (!activeChatFriendUid) renderChatFriendsList();
+            });
+        }
+
+        function listenToMessages() {
+            if (!currentUserObj) return;
+            if (unsubscribeMessages) unsubscribeMessages();
+            const q = query(collection(chatDb, "messages"), where("participants", "array-contains", currentUserObj.uid));
+            unsubscribeMessages = onSnapshot(q, (snapshot) => {
+                const list = [];
+                snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
+                allMyMessages = list
+                    .sort((a, b) => (a.clientTime || 0) - (b.clientTime || 0))
+                    .filter(m => !(Array.isArray(m.deletedFor) && m.deletedFor.includes(currentUserObj.uid)));
+
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === "added" || change.type === "modified") {
+                        const m = change.doc.data();
+                        if (m.receiverId === currentUserObj.uid && m.delivered !== true) {
+                            updateDoc(doc(chatDb, "messages", change.doc.id), { delivered: true, deliveredAt: Date.now() }).catch(() => {});
+                        }
+                    }
+                });
+
+                const unreadCount = allMyMessages.filter(m => m.receiverId === currentUserObj.uid && !m.read).length;
+                const badgeEl = document.getElementById('msg-badge');
+                if (badgeEl) {
+                    if (unreadCount > 0) { badgeEl.innerText = unreadCount; badgeEl.classList.remove('hidden'); }
+                    else badgeEl.classList.add('hidden');
+                }
+
+                if (activeChatFriendUid) {
+                    renderActiveChatMessages();
+                    markFriendMessagesAsRead(activeChatFriendUid);
+                } else {
+                    renderChatFriendsList();
+                }
+            });
+        }
+
+        async function markFriendMessagesAsRead(friendUid) {
+            if (!friendUid || !currentUserObj || document.visibilityState !== 'visible') return;
+            const unread = allMyMessages.filter(m => m.senderId === friendUid && m.receiverId === currentUserObj.uid && !m.read);
+            for (const msg of unread) {
+                await updateDoc(doc(chatDb, "messages", msg.id), {
+                    delivered: true,
+                    deliveredAt: msg.deliveredAt || Date.now(),
+                    read: true,
+                    readAt: Date.now()
+                }).catch(() => {});
+            }
+        }
+
+        function getChatUser(uid) {
+            const u = allUsersList.find(x => x.uid === uid);
+            if (u) return u;
+            for (const m of allMyMessages) {
+                const n = m.deletedUserNames && m.deletedUserNames[uid];
+                if (n) return { uid, name: n + ' (Deleted account)', photoUrl: null, deleted: true };
+            }
+            return null;
+        }
+
+        window.backToChatFriendsList = function() {
+            clearMsgSelection();
+            clearReply();
+            stopVoiceRecord(false);
+            toggleAttachMenu(false);
+            activeChatFriendUid = null;
+            document.getElementById('chat-conversation-view').classList.add('hidden');
+            document.getElementById('chat-friends-view').classList.remove('hidden');
+            renderChatFriendsList();
+        };
+
+        window.renderChatFriendsList = function() {
+            const t = translations[currentLang];
+            const container = document.getElementById('popup-chat-friends-list');
+            if (!container || !currentUserObj) return;
+            const term = (document.getElementById('chat-contact-search')?.value || '').trim().toLowerCase();
+
+            const partnerIds = new Set(myFriendsList);
+            allMyMessages.forEach(m => {
+                if (m.senderId && m.senderId !== currentUserObj.uid) partnerIds.add(m.senderId);
+                if (m.receiverId && m.receiverId !== currentUserObj.uid) partnerIds.add(m.receiverId);
+            });
+            if (term) {
+                allUsersList.forEach(u => {
+                    if ((u.name || '').toLowerCase().includes(term) || (u.email || '').toLowerCase().includes(term)) {
+                        partnerIds.add(u.uid);
+                    }
+                });
+            }
+
+            const chatUsers = [];
+            partnerIds.forEach(id => {
+                const u = getChatUser(id);
+                if (!u) return;
+                if (term && !(u.name || '').toLowerCase().includes(term) && !(u.email || '').toLowerCase().includes(term)) return;
+                chatUsers.push(u);
+            });
+
+            if (chatUsers.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:#666; font-size:13px; padding:16px;">${t.noFriends}</p>`;
+                return;
+            }
+
+            const enriched = chatUsers.map(u => {
+                const thread = allMyMessages.filter(m =>
+                    (m.senderId === u.uid && m.receiverId === currentUserObj.uid) ||
+                    (m.senderId === currentUserObj.uid && m.receiverId === u.uid)
+                );
+                const unreadCount = thread.filter(m => m.receiverId === currentUserObj.uid && !m.read).length;
+                const lastMsg = thread.length ? thread[thread.length - 1] : null;
+                return { user: u, unreadCount, lastMsg, lastTime: lastMsg ? (lastMsg.clientTime || 0) : 0 };
+            });
+
+            enriched.sort((a, b) => (b.unreadCount - a.unreadCount) || (b.lastTime - a.lastTime));
+
+            container.innerHTML = enriched.map(item => {
+                const u = item.user;
+                const previewText = item.lastMsg
+                    ? escapeHTML((item.lastMsg.senderId === currentUserObj.uid ? t.youPrefix : "") + msgPreviewText(item.lastMsg))
+                    : t.tapToChat;
+                const badgeHTML = item.unreadCount > 0 ? `<span class="chat-unread-pill">${item.unreadCount}</span>` : '';
+                return `
+                    <div class="chat-friend-row" data-uid="${u.uid}" onclick="openFriendChat('${u.uid}')">
+                        <div class="chat-friend-left">
+                            <div class="mini-avatar">${getAvatarHTML(u.photoUrl, u.name)}</div>
+                            <div class="chat-friend-meta">
+                                <div class="chat-friend-name">${escapeHTML(u.name)}</div>
+                                <div class="chat-last-preview">${previewText}</div>
+                            </div>
+                        </div>
+                        ${badgeHTML}
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.openFriendChat = async function(friendUid) {
+            clearMsgSelection();
+            clearReply();
+            const friendUser = getChatUser(friendUid);
+            if (!friendUser) return;
+            activeChatFriendUid = friendUid;
+            document.getElementById('chat-friends-view').classList.add('hidden');
+            document.getElementById('chat-conversation-view').classList.remove('hidden');
+            document.getElementById('wa-active-friend-name').innerText = friendUser.name;
+            document.getElementById('wa-active-friend-avatar').innerHTML = getAvatarHTML(friendUser.photoUrl, friendUser.name);
+            renderActiveChatMessages();
+            await markFriendMessagesAsRead(friendUid);
+            setTimeout(() => document.getElementById('wa-chat-input')?.focus(), 80);
+        };
+
+        function msgPreviewText(m) {
+            if (m.deletedForAll) return wl('waDeletedMsg');
+            const a = m.attachment;
+            if (a) {
+                if (a.caption) return a.caption;
+                if (a.type === 'image') return wl('waLblPhoto');
+                if (a.type === 'audio') return wl('waLblVoice');
+                if (a.type === 'location') return wl('waLblLoc');
+                if (a.type === 'file') return '📄 ' + (a.name || '');
+            }
+            return m.text || '';
+        }
+
+        function msgExtrasTopHTML(m) {
+            if (m.deletedForAll) return '';
+            let out = '';
+            if (m.forwarded) out += `<div class="wa-fwd">↪ ${wl('waForwardedLbl')}</div>`;
+            if (m.replyTo && m.replyTo.text !== undefined) {
+                const rn = m.replyTo.senderId === currentUserObj.uid
+                    ? wl('waYou')
+                    : ((allUsersList.find(u => u.uid === m.replyTo.senderId) || {}).name || wl('waUser'));
+                out += `<div class="wa-quote" data-qid="${escapeHTML(m.replyTo.id || '')}"><b>${escapeHTML(rn)}</b>${escapeHTML(String(m.replyTo.text).slice(0, 100))}</div>`;
+            }
+            return out;
+        }
+
+        function msgReactionsHTML(m) {
+            if (m.deletedForAll || !m.reactions) return '';
+            const vals = Object.values(m.reactions).filter(Boolean);
+            if (!vals.length) return '';
+            const uniq = [...new Set(vals)].join('');
+            return `<div class="wa-react-row">${escapeHTML(uniq)}${vals.length > 1 ? ' ' + vals.length : ''}</div>`;
+        }
+
+        function waFmtDur(sec) {
+            sec = Math.max(0, Math.round(sec || 0));
+            return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+        }
+        function waFmtSize(b) {
+            if (!b) return '';
+            return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+        }
+
+        function msgAttachmentHTML(m) {
+            if (m.deletedForAll || !m.attachment) return '';
+            const a = m.attachment;
+            if (a.type === 'image') {
+                const saved = a.fileId ? waMediaUrls.get(currentUserObj.uid + '|' + a.fileId) : '';
+                return `<img class="wa-att-img" src="${escapeHTML(saved || a.url || '')}" data-fid="${escapeHTML(a.fileId || '')}" data-url="${escapeHTML(a.url || '')}" alt="Photo">`;
+            }
+            if (a.type === 'audio') {
+                return `<div class="wa-voice" data-mid="${escapeHTML(m.id)}" data-dur="${Number(a.dur) || 0}"><button type="button" class="wa-voice-btn">▶</button><div class="wa-voice-bar"><i></i></div><span class="wa-voice-time">${waFmtDur(a.dur)}</span></div>`;
+            }
+            if (a.type === 'file') {
+                return `<a class="wa-file" href="${escapeHTML(a.url || '#')}" target="_blank" rel="noopener"><span>📄</span><div><b>${escapeHTML(a.name || 'Document')}</b><div style="font-size:11px;color:#667781;">${escapeHTML(waFmtSize(a.size))} · ${escapeHTML(wl('waTapOpen'))}</div></div></a>`;
+            }
+            if (a.type === 'location') {
+                const la = Number(a.lat), ln = Number(a.lng);
+                return `<a class="wa-loc" href="https://www.google.com/maps?q=${la},${ln}" target="_blank" rel="noopener"><b>📍 ${escapeHTML(wl('waSharedLoc'))}</b><small>${la.toFixed(5)}, ${ln.toFixed(5)} · ${escapeHTML(wl('waOpenMaps'))}</small></a>`;
+            }
+            return '';
+        }
+
+        function msgBodyTextHTML(m) {
+            if (!m.deletedForAll && m.attachment) {
+                return m.attachment.caption ? `<div>${escapeHTML(m.attachment.caption)}</div>` : '';
+            }
+            return `<div${m.deletedForAll ? ' style="font-style:italic;color:#667781;"' : ''}>${escapeHTML(m.deletedForAll ? wl('waDeletedMsg') : m.text)}</div>`;
+        }
+
+        function renderActiveChatMessages() {
+            const t = translations[currentLang];
+            const container = document.getElementById('wa-messages-container');
+            if (!container || !activeChatFriendUid) return;
+
+            const thread = allMyMessages.filter(m =>
+                (m.senderId === activeChatFriendUid && m.receiverId === currentUserObj.uid) ||
+                (m.senderId === currentUserObj.uid && m.receiverId === activeChatFriendUid)
+            );
+
+            if (thread.length === 0) {
+                container.innerHTML = `<div style="text-align:center; color:#54656F; font-size:12.5px; margin:auto; background:rgba(255,255,255,0.85); padding:8px 14px; border-radius:8px;">${t.noChatMessages}</div>`;
+                return;
+            }
+
+            container.innerHTML = thread.map(m => {
+                const isMine = m.senderId === currentUserObj.uid;
+                let tickHTML = '';
+                if (isMine) {
+                    if (m.read) tickHTML = `<span class="wa-tick-read">✓✓</span>`;
+                    else if (m.delivered) tickHTML = `<span class="wa-tick-delivered">✓✓</span>`;
+                    else tickHTML = `<span class="wa-tick-sent">✓</span>`;
+                }
+                return `
+                    <div class="wa-msg-bubble ${isMine ? 'wa-msg-sent' : 'wa-msg-received'}${selectedMsgId === m.id ? ' wa-msg-selected' : ''}" data-mid="${m.id}">
+                        ${msgExtrasTopHTML(m)}${msgAttachmentHTML(m)}${msgBodyTextHTML(m)}
+                        <div class="wa-msg-meta"><span>${escapeHTML(m.timeText || '')}</span>${tickHTML}</div>
+                        ${msgReactionsHTML(m)}
+                    </div>
+                `;
+            }).join('');
+
+            if (!selectedMsgId) container.scrollTop = container.scrollHeight;
+            waHydrateMedia(container);
+            waUpdateSendMic();
+        }
+
+        function waUpdateSendMic() {
+            const i = document.getElementById('wa-chat-input');
+            const s = document.getElementById('wa-send-btn');
+            const mic = document.getElementById('wa-mic-btn');
+            if (!i || !s || !mic) return;
+            const has = i.value.trim().length > 0;
+            s.classList.toggle('hidden', !has);
+            mic.classList.toggle('hidden', has);
+        }
+        document.getElementById('wa-chat-input').addEventListener('input', waUpdateSendMic);
+
+        async function uploadToAvailableDrive(base64Data, fileName, mimeType) {
+            const response = await fetch(DRIVE_URLS[0], {
+                method: "POST",
+                redirect: "follow",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ base64: base64Data, mimeType: mimeType || "image/jpeg", fileName: fileName })
+            });
+            const result = JSON.parse(await response.text());
+            if (result.status !== "success") throw new Error(result.message || "Upload error");
+            return { url: result.url, fileId: result.fileId };
+        }
+
+        async function sendMessageCore(toUid, text, extra = {}) {
+            await ensureChatAuth();
+            const now = new Date();
+            const timeText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const msgDocRef = await addDoc(collection(chatDb, "messages"), {
+                senderId: currentUserObj.uid,
+                receiverId: toUid,
+                participants: [currentUserObj.uid, toUid],
+                ...extra,
+                text: text,
+                timeText: timeText,
+                clientTime: Date.now(),
+                delivered: false,
+                read: false,
+                createdAt: serverTimestamp()
+            });
+
+            const rData = allUsersList.find(u => u.uid === toUid);
+            const rawTokens = rData?.lastFcmToken ? [rData.lastFcmToken] : (Array.isArray(rData?.fcmTokens) ? rData.fcmTokens.slice(-1) : []);
+            if (rawTokens.length > 0) {
+                fetch(PUSH_SCRIPT_URL, {
+                    method: "POST",
+                    redirect: "follow",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "send_fcm_push",
+                        msgId: msgDocRef.id,
+                        tokens: rawTokens,
+                        senderName: currentUserObj.name || "Sindhi Messenger",
+                        messageText: text
+                    })
+                }).catch(() => {});
+            }
+            return msgDocRef;
+        }
+
+        window.sendChatMessage = async function(e) {
+            e.preventDefault();
+            if (!activeChatFriendUid || !currentUserObj) return;
+            const input = document.getElementById('wa-chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            waUpdateSendMic();
+            const extra = {};
+            if (replyingTo) {
+                extra.replyTo = { id: replyingTo.id, text: String(replyingTo.text || '').slice(0, 200), senderId: replyingTo.senderId };
+            }
+            clearReply();
+            await sendMessageCore(activeChatFriendUid, text, extra);
+        };
+
+        function waToast(text) {
+            const old = document.getElementById('wa-toast');
+            if (old) old.remove();
+            const el = document.createElement('div');
+            el.id = 'wa-toast';
+            el.className = 'wa-toast';
+            el.textContent = text;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1800);
+        }
+        function closeWaSheet() { document.getElementById('wa-sheet-overlay')?.remove(); }
+        function openWaSheet(title, buttons) {
+            closeWaSheet();
+            const ov = document.createElement('div');
+            ov.id = 'wa-sheet-overlay';
+            ov.className = 'wa-sheet-overlay';
+            const sh = document.createElement('div');
+            sh.className = 'wa-sheet';
+            if (title) {
+                const hd = document.createElement('div');
+                hd.className = 'wa-sheet-title';
+                hd.textContent = title;
+                sh.appendChild(hd);
+            }
+            buttons.forEach(b => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = b.label;
+                if (b.cls) btn.className = b.cls;
+                btn.onclick = async () => { closeWaSheet(); if (b.onClick) await b.onClick(); };
+                sh.appendChild(btn);
+            });
+            ov.appendChild(sh);
+            ov.addEventListener('click', (e) => { if (e.target === ov) closeWaSheet(); });
+            document.body.appendChild(ov);
+        }
+        function getSelectedMsg() { return allMyMessages.find(m => m.id === selectedMsgId) || null; }
+        function selectMsg(id) {
+            selectedMsgId = id;
+            document.getElementById('wa-main-topbar').classList.add('hidden');
+            document.getElementById('wa-sel-bar').classList.remove('hidden');
+            document.getElementById('wa-react-bar').classList.remove('hidden');
+            renderActiveChatMessages();
+        }
+        window.clearMsgSelection = function() {
+            selectedMsgId = null;
+            document.getElementById('wa-sel-bar')?.classList.add('hidden');
+            document.getElementById('wa-react-bar')?.classList.add('hidden');
+            document.getElementById('wa-main-topbar')?.classList.remove('hidden');
+            if (activeChatFriendUid) renderActiveChatMessages();
+        };
+        window.clearReply = function() {
+            replyingTo = null;
+            const bar = document.getElementById('wa-reply-bar');
+            if (bar) { bar.classList.add('hidden'); bar.innerHTML = ''; }
+        };
+        window.msgActionReply = function() {
+            const m = getSelectedMsg();
+            if (!m || m.deletedForAll) return;
+            replyingTo = { id: m.id, text: msgPreviewText(m), senderId: m.senderId };
+            clearMsgSelection();
+            const bar = document.getElementById('wa-reply-bar');
+            const name = replyingTo.senderId === currentUserObj.uid ? wl('waYou') : ((allUsersList.find(u => u.uid === replyingTo.senderId) || {}).name || wl('waUser'));
+            bar.innerHTML = `<div class="wa-reply-info"><b>${escapeHTML(name)}</b><div>${escapeHTML(String(replyingTo.text).slice(0, 80))}</div></div><button type="button" onclick="clearReply()">✕</button>`;
+            bar.classList.remove('hidden');
+            document.getElementById('wa-chat-input')?.focus();
+        };
+        window.msgActionCopy = async function() {
+            const m = getSelectedMsg();
+            if (!m || m.deletedForAll) return;
+            try { await navigator.clipboard.writeText(m.text || ''); } catch (e) {}
+            clearMsgSelection();
+            waToast(wl('waCopied'));
+        };
+        window.msgActionDelete = function() {
+            const m = getSelectedMsg();
+            if (!m) return;
+            const ref = doc(chatDb, "messages", m.id);
+            const buttons = [{
+                label: wl('waDelForMe'),
+                onClick: async () => {
+                    clearMsgSelection();
+                    await updateDoc(ref, { deletedFor: arrayUnion(currentUserObj.uid) }).catch(() => waToast(wl('waDelMsgFail')));
+                }
+            }];
+            if (m.senderId === currentUserObj.uid && !m.deletedForAll) {
+                buttons.push({
+                    label: wl('waDelForAll'),
+                    cls: 'danger',
+                    onClick: async () => {
+                        clearMsgSelection();
+                        await updateDoc(ref, { deletedForAll: true, text: '🚫 This message was deleted', attachment: null, replyTo: null, forwarded: false, reactions: {} }).catch(() => waToast(wl('waDelMsgFail')));
+                    }
+                });
+            }
+            buttons.push({ label: wl('waCancel') });
+            openWaSheet(wl('waDelMsgTitle'), buttons);
+        };
+        window.msgActionForward = function() {
+            const m = getSelectedMsg();
+            if (!m || m.deletedForAll) return;
+            const users = allUsersList.filter(u => u.uid !== currentUserObj.uid);
+            clearMsgSelection();
+            if (!users.length) { waToast(wl('waNoFriendsFwd')); return; }
+            openWaSheet(wl('waForwardTo'), [
+                ...users.map(u => ({
+                    label: u.name || wl('waUser'),
+                    onClick: async () => {
+                        await sendMessageCore(u.uid, m.text || '', m.attachment ? { forwarded: true, attachment: m.attachment } : { forwarded: true });
+                        waToast(wl('waForwardedTo') + ' ' + (u.name || wl('waUser')));
+                    }
+                })),
+                { label: wl('waCancel') }
+            ]);
+        };
+        window.msgActionInfo = function() {
+            const m = getSelectedMsg();
+            if (!m) return;
+            const fmt = (t) => t ? new Date(t).toLocaleString() : '';
+            const sender = m.senderId === currentUserObj.uid ? wl('waYou') : ((allUsersList.find(u => u.uid === m.senderId) || {}).name || wl('waUser'));
+            clearMsgSelection();
+            openWaSheet(wl('waMsgInfo'), [
+                { label: `${wl('waSentBy')}: ${sender}` },
+                { label: `${wl('waSent')}: ${fmt(m.clientTime) || m.timeText || ''}` },
+                { label: `${wl('waDelivered')}: ${m.deliveredAt ? fmt(m.deliveredAt) : wl('waNotDelivered')}` },
+                { label: `${wl('waRead')}: ${m.readAt ? fmt(m.readAt) : wl('waNotRead')}` },
+                { label: wl('waClose') }
+            ]);
+        };
+        window.msgReact = async function(emoji) {
+            const m = getSelectedMsg();
+            if (!m || m.deletedForAll) return;
+            const mine = (m.reactions && m.reactions[currentUserObj.uid]) || '';
+            const value = mine === emoji ? '' : emoji;
+            clearMsgSelection();
+            await updateDoc(doc(chatDb, "messages", m.id), { ['reactions.' + currentUserObj.uid]: value }).catch(() => waToast(wl('waReactFail')));
+        };
+        window.msgReactMore = function() {
+            const emojis = ['👍','❤️','😂','😮','😢','🙏','😊','🥰','😍','😭','😡','👏','🙌','🤝','💪','🔥','🎉','💯','🌹','🌙','⭐','✅','❌','🕌'];
+            closeWaSheet();
+            const ov = document.createElement('div');
+            ov.id = 'wa-sheet-overlay';
+            ov.className = 'wa-sheet-overlay';
+            const sh = document.createElement('div');
+            sh.className = 'wa-sheet';
+            const grid = document.createElement('div');
+            grid.className = 'wa-emoji-grid';
+            emojis.forEach(e => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = e;
+                b.onclick = () => { closeWaSheet(); window.msgReact(e); };
+                grid.appendChild(b);
+            });
+            sh.appendChild(grid);
+            ov.appendChild(sh);
+            ov.addEventListener('click', (ev) => { if (ev.target === ov) closeWaSheet(); });
+            document.body.appendChild(ov);
+        };
+
+        (function wireChatLongPress() {
+            const box = document.getElementById('wa-messages-container');
+            let timer = null, sx = 0, sy = 0, fired = false;
+            const cancel = () => { clearTimeout(timer); timer = null; };
+            box.addEventListener('pointerdown', (e) => {
+                const b = e.target.closest('.wa-msg-bubble');
+                if (!b) return;
+                fired = false; sx = e.clientX; sy = e.clientY;
+                cancel();
+                timer = setTimeout(() => { fired = true; selectMsg(b.dataset.mid); }, 450);
+            });
+            box.addEventListener('pointermove', (e) => { if (timer && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) cancel(); });
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => box.addEventListener(ev, cancel));
+            box.addEventListener('click', (e) => {
+                if (fired) { fired = false; return; }
+                if (selectedMsgId) {
+                    const b = e.target.closest('.wa-msg-bubble');
+                    if (b && b.dataset.mid !== selectedMsgId) selectMsg(b.dataset.mid);
+                    else clearMsgSelection();
+                }
+            });
+        })();
+
+        window.toggleAttachMenu = function(force) {
+            const m = document.getElementById('wa-attach-menu');
+            if (!m) return;
+            const show = force !== undefined ? force : m.classList.contains('hidden');
+            m.classList.toggle('hidden', !show);
+        };
+        window.pickAttach = function(kind) {
+            toggleAttachMenu(false);
+            if (kind === 'gallery') document.getElementById('wa-file-gallery').click();
+            else if (kind === 'camera') document.getElementById('wa-file-camera').click();
+            else if (kind === 'document') document.getElementById('wa-file-document').click();
+            else if (kind === 'location') waShareLocation();
+        };
+
+        function waReadAsDataURL(blob) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = () => resolve(r.result);
+                r.onerror = () => reject(r.error);
+                r.readAsDataURL(blob);
+            });
+        }
+        function waResizeImage(file, maxSide = 1280) {
+            return new Promise((resolve, reject) => {
+                const fr = new FileReader();
+                fr.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const sc = Math.min(1, maxSide / Math.max(img.width, img.height));
+                        const c = document.createElement('canvas');
+                        c.width = Math.round(img.width * sc);
+                        c.height = Math.round(img.height * sc);
+                        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                        resolve(c.toDataURL('image/jpeg', 0.8));
+                    };
+                    img.onerror = reject;
+                    img.src = fr.result;
+                };
+                fr.onerror = reject;
+                fr.readAsDataURL(file);
+            });
+        }
+
+        [['wa-file-gallery', 'image'], ['wa-file-camera', 'image'], ['wa-file-document', 'file']].forEach(([id, kind]) => {
+            const el = document.getElementById(id);
+            el.addEventListener('change', async () => {
+                const f = el.files && el.files[0];
+                el.value = '';
+                if (!f || !activeChatFriendUid) return;
+                if (f.size > 10 * 1024 * 1024) { waToast(wl('waFileTooLarge')); return; }
+                waToast(wl('waSending'));
+                try {
+                    const isImg = kind === 'image' && /^image\//.test(f.type);
+                    const dataUrl = isImg ? await waResizeImage(f) : await waReadAsDataURL(f);
+                    const mime = isImg ? 'image/jpeg' : (f.type || 'application/octet-stream');
+                    const name = isImg ? 'chat_' + Date.now() + '.jpg' : f.name;
+                    const up = await uploadToAvailableDrive(dataUrl, name, mime);
+                    const att = {
+                        type: isImg ? 'image' : 'file',
+                        url: isImg ? up.url : ('https://drive.google.com/uc?export=download&id=' + encodeURIComponent(up.fileId)),
+                        fileId: up.fileId,
+                        name: name,
+                        mime: mime,
+                        size: f.size || 0
+                    };
+                    await sendMessageCore(activeChatFriendUid, isImg ? wl('waLblPhoto') : '📄 ' + name, { attachment: att });
+                } catch (e) {
+                    waToast(wl('waCouldNotSend'));
+                }
+            });
+        });
+
+        window.waShareLocation = function() {
+            if (!activeChatFriendUid || !navigator.geolocation) { waToast(wl('waLocUnsupported')); return; }
+            const toUid = activeChatFriendUid;
+            waToast(wl('waGettingLoc'));
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                await sendMessageCore(toUid, wl('waLblLoc'), {
+                    attachment: {
+                        type: 'location',
+                        lat: Number(pos.coords.latitude.toFixed(6)),
+                        lng: Number(pos.coords.longitude.toFixed(6))
+                    }
+                }).catch(() => waToast(wl('waLocSendFail')));
+            }, () => waToast(wl('waLocDenied')));
+        };
+
+        let waRec = null;
+        window.startVoiceRecord = async function() {
+            if (waRec || !activeChatFriendUid) return;
+            if (!navigator.mediaDevices || !window.MediaRecorder) { waToast(wl('waRecUnsupported')); return; }
+            toggleAttachMenu(false);
+            let stream;
+            try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+            catch (e) { waToast(wl('waMicDenied')); return; }
+            const mr = new MediaRecorder(stream);
+            const r = { mr, stream, chunks: [], t0: Date.now(), cancelled: false, toUid: activeChatFriendUid, timer: null };
+            waRec = r;
+            mr.ondataavailable = (ev) => { if (ev.data && ev.data.size) r.chunks.push(ev.data); };
+            mr.onstop = async () => {
+                clearInterval(r.timer);
+                r.stream.getTracks().forEach(t => t.stop());
+                if (waRec === r) waRec = null;
+                document.getElementById('wa-rec-bar').classList.add('hidden');
+                document.getElementById('wa-input-form').classList.remove('hidden');
+                if (r.cancelled) return;
+                const dur = Math.round((Date.now() - r.t0) / 1000);
+                if (dur < 1 || !r.chunks.length) { waToast(wl('waRecShort')); return; }
+                waToast(wl('waSendingVoice'));
+                try {
+                    const blob = new Blob(r.chunks, { type: 'audio/webm' });
+                    const dataUrl = await waReadAsDataURL(blob);
+                    const up = await uploadToAvailableDrive(dataUrl, 'voice_' + Date.now() + '.webm', 'audio/webm');
+                    await sendMessageCore(r.toUid, wl('waLblVoice'), { attachment: { type: 'audio', fileId: up.fileId, mime: 'audio/webm', dur } });
+                } catch (e) { waToast(wl('waVoiceSendFail')); }
+            };
+            mr.start();
+            document.getElementById('wa-input-form').classList.add('hidden');
+            document.getElementById('wa-rec-bar').classList.remove('hidden');
+            document.getElementById('wa-rec-time').textContent = '0:00';
+            r.timer = setInterval(() => {
+                document.getElementById('wa-rec-time').textContent = waFmtDur((Date.now() - r.t0) / 1000);
+            }, 250);
+        };
+        window.stopVoiceRecord = function(send) {
+            if (!waRec) return;
+            waRec.cancelled = !send;
+            if (waRec.mr.state !== 'inactive') waRec.mr.stop();
+        };
+
+        const waMediaUrls = new Map();
+        async function waLoadMedia(fileId) {
+            const key = currentUserObj.uid + '|' + fileId;
+            if (waMediaUrls.has(key)) return waMediaUrls.get(key);
+            const res = await fetch(DRIVE_URLS[0], {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'get_file', fileId })
+            });
+            const j = JSON.parse(await res.text());
+            if (j.status !== 'success') throw new Error('load failed');
+            const bin = atob(j.base64);
+            const u8 = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+            const url = URL.createObjectURL(new Blob([u8], { type: j.mimeType || 'application/octet-stream' }));
+            waMediaUrls.set(key, url);
+            return url;
+        }
+        function waHydrateMedia(container) {
+            container.querySelectorAll('img.wa-att-img[data-fid]').forEach(async (img) => {
+                if (!img.dataset.fid || img.src.startsWith('blob:')) return;
+                try { img.src = await waLoadMedia(img.dataset.fid); } catch (e) {}
+            });
+        }
+
+        let waVoice = { mid: null, audio: null };
+        document.getElementById('wa-messages-container').addEventListener('click', async (e) => {
+            if (selectedMsgId) return;
+            const img = e.target.closest('.wa-att-img');
+            if (img) {
+                const v = document.createElement('div');
+                v.className = 'wa-viewer';
+                v.innerHTML = `<img src="${escapeHTML(img.src)}" alt=""><button type="button">✕</button>`;
+                v.onclick = () => v.remove();
+                document.body.appendChild(v);
+                return;
+            }
+            const btn = e.target.closest('.wa-voice-btn');
+            if (!btn) return;
+            const el = btn.closest('.wa-voice');
+            if (waVoice.audio && waVoice.mid === el.dataset.mid) {
+                if (waVoice.audio.paused) waVoice.audio.play(); else waVoice.audio.pause();
+                return;
+            }
+            if (waVoice.audio) waVoice.audio.pause();
+            const srcMsg = allMyMessages.find(x => x.id === el.dataset.mid);
+            const att = srcMsg && srcMsg.attachment;
+            if (!att || !att.fileId) return;
+            btn.textContent = '…';
+            try {
+                const src = await waLoadMedia(att.fileId);
+                const au = new Audio(src);
+                waVoice = { mid: el.dataset.mid, audio: au };
+                au.addEventListener('play', () => { btn.textContent = '⏸'; });
+                au.addEventListener('pause', () => { btn.textContent = '▶'; });
+                au.addEventListener('ended', () => { btn.textContent = '▶'; waVoice = { mid: null, audio: null }; });
+                au.play();
+            } catch (err) {
+                btn.textContent = '▶';
+                waToast(wl('waVoiceLoadFail'));
+            }
+        });
+
+        setLanguage(currentLang);
+    </script>
+</body>
+</html>
