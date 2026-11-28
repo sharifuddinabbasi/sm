@@ -328,42 +328,102 @@
         .wa-call-header-btn:hover { background: rgba(255, 255, 255, 0.28); transform: scale(1.06); }
         .wa-call-header-btn svg { width: 19px; height: 19px; fill: currentColor; }
 
-        /* Voice Call Overlay */
+        /* Voice Call Overlay (Android Call Screen Style) */
         .voice-call-overlay {
             position: fixed;
             inset: 0;
-            background: linear-gradient(160deg, var(--ajrak-dark-blue) 0%, #0E3A36 55%, var(--ajrak-dark-red) 100%);
+            background: radial-gradient(circle at 20% 25%, #24344D 0%, #1C2029 52%, #3A2628 100%);
             z-index: 100010;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            padding: 46px 20px 44px;
+            padding: 34px 20px 42px;
             color: #FFFFFF;
             text-align: center;
         }
-        .call-peer-box { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 24px; }
-        .call-avatar-lg {
-            width: 108px;
-            height: 108px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--ajrak-red), var(--ajrak-blue));
-            border: 3px solid var(--ajrak-gold);
+        .call-top-status {
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 40px;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #E8EDF5;
+            letter-spacing: 0.4px;
+        }
+        .call-sim-badge {
+            background: #3B82F6;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+        .call-peer-box { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 6px; }
+        .call-peer-name { font-size: 30px; font-weight: 700; letter-spacing: 0.2px; color: #FFFFFF; }
+        .call-sub-info { font-size: 14px; color: rgba(255, 255, 255, 0.78); font-weight: 500; }
+        .call-avatar-lg {
+            width: 144px;
+            height: 144px;
+            margin-top: 14px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--ajrak-red), var(--ajrak-blue));
+            border: 3px solid rgba(255, 255, 255, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 54px;
             font-weight: bold;
             overflow: hidden;
-            box-shadow: 0 0 0 8px rgba(212, 175, 55, 0.18);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
         }
         .call-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
-        .call-peer-name { font-size: 24px; font-weight: 800; letter-spacing: 0.3px; }
-        .call-status-label { font-size: 15px; color: #D4AF37; font-weight: 600; min-height: 22px; }
-        .call-controls-row { display: flex; align-items: center; justify-content: center; gap: 24px; margin-bottom: 18px; }
+        .call-participants-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 8px;
+            max-width: 320px;
+        }
+        .call-chip {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 14px;
+            padding: 3px 10px;
+            font-size: 12px;
+            color: #FFFFFF;
+        }
+        .call-bottom-panel {
+            width: 100%;
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        .call-actions-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            justify-items: center;
+        }
+        .call-action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .call-action-label {
+            font-size: 12.5px;
+            color: #E2E8F0;
+            font-weight: 500;
+        }
         .call-ctrl-btn {
-            width: 62px;
-            height: 62px;
+            width: 64px;
+            height: 64px;
             border-radius: 50%;
             border: none;
             color: #FFFFFF;
@@ -371,15 +431,26 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.35);
-            transition: transform 0.15s ease;
+            transition: transform 0.15s ease, background-color 0.15s ease;
         }
-        .call-ctrl-btn:hover { transform: scale(1.07); }
-        .call-ctrl-btn svg { width: 26px; height: 26px; fill: currentColor; }
-        .call-btn-accept { background-color: #25D366; }
-        .call-btn-end { background-color: #E53935; }
-        .call-btn-secondary { background-color: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255,255,255,0.3); }
-        .call-btn-secondary.active { background-color: #FFFFFF; color: #111B21; }
+        .call-ctrl-btn:hover { transform: scale(1.06); }
+        .call-ctrl-btn svg { width: 27px; height: 27px; fill: currentColor; }
+        .call-btn-circle {
+            background-color: rgba(255, 255, 255, 0.13);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+        .call-btn-circle.active {
+            background-color: #FFFFFF;
+            color: #111827;
+        }
+        .call-end-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 36px;
+        }
+        .call-btn-accept { background-color: #25D366; width: 66px; height: 66px; box-shadow: 0 6px 20px rgba(37, 211, 102, 0.45); }
+        .call-btn-end { background-color: #E53935; width: 66px; height: 66px; box-shadow: 0 6px 20px rgba(229, 57, 53, 0.45); }
 
         .wa-messages-area {
             flex: 1;
@@ -495,22 +566,51 @@
     <audio id="remote-call-audio" autoplay playsinline></audio>
 
     <div id="voice-call-overlay" class="voice-call-overlay hidden">
-        <div style="font-size:13px; letter-spacing:1px; opacity:0.85;" id="call-header-tag">❖ SINDHI MESSENGER VOICE CALL ❖</div>
-        <div class="call-peer-box">
-            <div id="call-peer-avatar" class="call-avatar-lg">S</div>
-            <div id="call-peer-name" class="call-peer-name">User</div>
-            <div id="call-status-text" class="call-status-label">Calling...</div>
+        <div class="call-top-status">
+            <span class="call-sim-badge">1</span>
+            <span>📞</span>
+            <span id="call-status-text">Calling...</span>
         </div>
-        <div class="call-controls-row">
-            <button type="button" id="btn-call-mute" class="call-ctrl-btn call-btn-secondary" onclick="toggleCallMute()" title="Mute / Unmute">
-                <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
-            </button>
-            <button type="button" id="btn-call-accept" class="call-ctrl-btn call-btn-accept hidden" onclick="acceptIncomingCall()" title="Answer Call">
-                <svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
-            </button>
-            <button type="button" id="btn-call-end" class="call-ctrl-btn call-btn-end" onclick="endVoiceCall(true)" title="End Call">
-                <svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
-            </button>
+
+        <div class="call-peer-box">
+            <div id="call-peer-name" class="call-peer-name">User</div>
+            <div id="call-header-tag" class="call-sub-info">Sindhi Messenger Voice Call</div>
+            <div id="call-peer-avatar" class="call-avatar-lg">S</div>
+            <div id="call-extra-peers" class="call-participants-chips hidden"></div>
+        </div>
+
+        <div class="call-bottom-panel">
+            <div id="call-circle-options" class="call-actions-grid">
+                <div class="call-action-item">
+                    <button type="button" id="btn-call-add" class="call-ctrl-btn call-btn-circle" onclick="openAddCallPicker()" title="Add call">
+                        <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    </button>
+                    <span id="lbl-call-add" class="call-action-label">Add call</span>
+                </div>
+
+                <div class="call-action-item">
+                    <button type="button" id="btn-call-mute" class="call-ctrl-btn call-btn-circle" onclick="toggleCallMute()" title="Mute">
+                        <svg viewBox="0 0 24 24"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg>
+                    </button>
+                    <span id="lbl-call-mute" class="call-action-label">Mute</span>
+                </div>
+
+                <div class="call-action-item">
+                    <button type="button" id="btn-call-speaker" class="call-ctrl-btn call-btn-circle" onclick="toggleCallSpeaker()" title="Speaker">
+                        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                    </button>
+                    <span id="lbl-call-speaker" class="call-action-label">Speaker</span>
+                </div>
+            </div>
+
+            <div class="call-end-row">
+                <button type="button" id="btn-call-accept" class="call-ctrl-btn call-btn-accept hidden" onclick="acceptIncomingCall()" title="Answer Call">
+                    <svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
+                </button>
+                <button type="button" id="btn-call-end" class="call-ctrl-btn call-btn-end" onclick="endVoiceCall(true)" title="End Call">
+                    <svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -869,7 +969,15 @@
                 exitYesBtn: "Yes",
                 exitNoBtn: "No",
                 exitBlockedNote: "Please use your phone's Home button or swipe up to close the app.",
-                callTag: "❖ SINDHI MESSENGER VOICE CALL ❖",
+                callTag: "Sindhi Messenger Voice Call",
+                callAddLbl: "Add call",
+                callMuteLbl: "Mute",
+                callSpeakerLbl: "Speaker",
+                callAddSelectTitle: "Add friend to call...",
+                callNoMoreFriends: "No other friends available to add",
+                callSpeakerOn: "Speaker On",
+                callSpeakerOff: "Speaker Off",
+                callConnectingPeer: "Adding to call:",
                 callCalling: "Calling...",
                 callRinging: "Ringing...",
                 callIncoming: "Incoming Voice Call...",
@@ -974,7 +1082,15 @@
                 exitYesBtn: "ها (Yes)",
                 exitNoBtn: "نه (No)",
                 exitBlockedNote: "ايپ بند ڪرڻ لاءِ فون جو هوم بٽڻ دٻايو يا مٿي سوائپ ڪريو.",
-                callTag: "❖ سنڌي ميسينجر وائس ڪال ❖",
+                callTag: "سنڌي ميسينجر وائس ڪال",
+                callAddLbl: "ڪال شامل ڪريو",
+                callMuteLbl: "مائيڪ بند",
+                callSpeakerLbl: "اسپيڪر",
+                callAddSelectTitle: "ڪال ۾ دوست شامل ڪريو...",
+                callNoMoreFriends: "شامل ڪرڻ لاءِ ٻيو ڪو دوست موجود ناهي",
+                callSpeakerOn: "اسپيڪر آن",
+                callSpeakerOff: "اسپيڪر آف",
+                callConnectingPeer: "ڪال ۾ شامل ڪيو پيو وڃي:",
                 callCalling: "ڪال ملائي پئي وڃي...",
                 callRinging: "گهنٽي وڄي رهي آهي...",
                 callIncoming: "وائس ڪال اچي رهي آهي...",
@@ -1248,6 +1364,9 @@
             document.getElementById('chat-contact-search').placeholder = t.searchPlaceholder;
             document.getElementById('wa-chat-input').placeholder = t.chatInputPlaceholder;
             document.getElementById('call-header-tag').innerText = t.callTag;
+            if (document.getElementById('lbl-call-add')) document.getElementById('lbl-call-add').innerText = t.callAddLbl;
+            if (document.getElementById('lbl-call-mute')) document.getElementById('lbl-call-mute').innerText = t.callMuteLbl;
+            if (document.getElementById('lbl-call-speaker')) document.getElementById('lbl-call-speaker').innerText = t.callSpeakerLbl;
             document.querySelectorAll('[data-wa]').forEach(el => { el.textContent = wl(el.dataset.wa); });
             if (currentUserObj) {
                 if (activeChatFriendUid) renderActiveChatMessages();
@@ -1458,8 +1577,10 @@
             pc: null,
             localStream: null,
             muted: false,
+            speakerOn: false,
             unsubCallDoc: null,
             unsubCandidates: null,
+            extraLegs: [],
             timerInterval: null,
             connectedAt: 0,
             ringAudioCtx: null,
@@ -1495,14 +1616,71 @@
             if (callState.ringAudioCtx) { try { callState.ringAudioCtx.close(); } catch (e) {} callState.ringAudioCtx = null; }
         }
 
+        async function resolvePeerProfile(uid, fallbackName, fallbackPhoto) {
+            let u = getChatUser(uid);
+            if (u && u.photoUrl) return u;
+            try {
+                const snap = await getDoc(doc(db, "users", uid));
+                if (snap.exists()) {
+                    const d = snap.data();
+                    return {
+                        uid,
+                        name: d.name || (u && u.name) || fallbackName || wl('waUser'),
+                        photoUrl: d.photoUrl || (u && u.photoUrl) || fallbackPhoto || null
+                    };
+                }
+            } catch (e) {}
+            return u || { uid, name: fallbackName || wl('waUser'), photoUrl: fallbackPhoto || null };
+        }
+
+        function updateCallAvatarDisplay(peerUser) {
+            const avatarBox = document.getElementById('call-peer-avatar');
+            if (!avatarBox) return;
+            avatarBox.innerHTML = getAvatarHTML(peerUser?.photoUrl, peerUser?.name || 'U');
+            const imgEl = avatarBox.querySelector('img');
+            if (imgEl) {
+                imgEl.onerror = () => {
+                    avatarBox.innerText = peerUser?.name ? peerUser.name.charAt(0).toUpperCase() : 'S';
+                };
+            }
+        }
+
+        function renderExtraCallParticipants() {
+            const chipsEl = document.getElementById('call-extra-peers');
+            if (!chipsEl) return;
+            if (!callState.extraLegs.length) {
+                chipsEl.classList.add('hidden');
+                chipsEl.innerHTML = '';
+                return;
+            }
+            chipsEl.classList.remove('hidden');
+            chipsEl.innerHTML = callState.extraLegs.map(leg =>
+                `<span class="call-chip">👤 ${escapeHTML(leg.peerName)} (${escapeHTML(leg.statusText)})</span>`
+            ).join('');
+        }
+
         function showCallUI(peerUser, statusText, showAcceptBtn) {
             document.getElementById('call-header-tag').innerText = wl('callTag');
-            document.getElementById('call-peer-avatar').innerHTML = getAvatarHTML(peerUser?.photoUrl, peerUser?.name || 'U');
+            if (document.getElementById('lbl-call-add')) document.getElementById('lbl-call-add').innerText = wl('callAddLbl');
+            if (document.getElementById('lbl-call-mute')) document.getElementById('lbl-call-mute').innerText = wl('callMuteLbl');
+            if (document.getElementById('lbl-call-speaker')) document.getElementById('lbl-call-speaker').innerText = wl('callSpeakerLbl');
+
+            updateCallAvatarDisplay(peerUser);
             document.getElementById('call-peer-name').innerText = peerUser?.name || wl('waUser');
             document.getElementById('call-status-text').innerText = statusText;
             document.getElementById('btn-call-accept').classList.toggle('hidden', !showAcceptBtn);
             document.getElementById('btn-call-mute').classList.remove('active');
+            document.getElementById('btn-call-speaker').classList.remove('active');
+            renderExtraCallParticipants();
             document.getElementById('voice-call-overlay').classList.remove('hidden');
+
+            if (peerUser?.uid && !peerUser?.photoUrl) {
+                resolvePeerProfile(peerUser.uid, peerUser.name, null).then((fresh) => {
+                    if (callState.active && callState.peerUid === peerUser.uid && fresh.photoUrl) {
+                        updateCallAvatarDisplay(fresh);
+                    }
+                });
+            }
         }
 
         function startCallDurationTimer() {
@@ -1521,12 +1699,153 @@
             document.getElementById('btn-call-mute').classList.toggle('active', callState.muted);
         };
 
+        async function applySpeakerMode(enableSpeaker) {
+            const audios = [document.getElementById('remote-call-audio'), ...callState.extraLegs.map(l => l.audioEl)].filter(Boolean);
+            for (const audioEl of audios) {
+                audioEl.volume = 1.0;
+                if (typeof audioEl.setSinkId === 'function' && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+                    try {
+                        const devices = await navigator.mediaDevices.enumerateDevices();
+                        const outs = devices.filter(d => d.kind === 'audiooutput');
+                        if (outs.length > 0) {
+                            const speakerDev = outs.find(d => /speaker/i.test(d.label)) || outs[outs.length - 1];
+                            const earpieceDev = outs.find(d => /earpiece|receiver|default/i.test(d.label)) || outs[0];
+                            const targetId = enableSpeaker ? speakerDev.deviceId : earpieceDev.deviceId;
+                            if (targetId) await audioEl.setSinkId(targetId).catch(() => {});
+                        }
+                    } catch (e) {}
+                }
+            }
+        }
+
+        window.toggleCallSpeaker = async function() {
+            callState.speakerOn = !callState.speakerOn;
+            document.getElementById('btn-call-speaker').classList.toggle('active', callState.speakerOn);
+            await applySpeakerMode(callState.speakerOn);
+            waToast(callState.speakerOn ? wl('callSpeakerOn') : wl('callSpeakerOff'));
+        };
+
+        window.openAddCallPicker = function() {
+            if (!callState.active || !callState.localStream) return;
+            const activeIds = new Set([currentUserObj.uid, callState.peerUid, ...callState.extraLegs.map(l => l.peerUid)]);
+            const candidates = allUsersList.filter(u => !activeIds.has(u.uid) && !u.deleted && isMutualFriend(u.uid));
+            if (!candidates.length) {
+                waToast(wl('callNoMoreFriends'));
+                return;
+            }
+            openWaSheet(wl('callAddSelectTitle'), [
+                ...candidates.map(u => ({
+                    label: `👤 ${u.name || wl('waUser')}`,
+                    onClick: () => addParticipantToActiveCall(u)
+                })),
+                { label: wl('waCancel') }
+            ]);
+        };
+
+        async function addParticipantToActiveCall(peerUser) {
+            if (!callState.active || !callState.localStream || !peerUser) return;
+            await ensureChatAuth();
+
+            const leg = {
+                peerUid: peerUser.uid,
+                peerName: peerUser.name || wl('waUser'),
+                callId: null,
+                pc: null,
+                audioEl: new Audio(),
+                unsubDoc: null,
+                unsubCand: null,
+                statusText: wl('callCalling')
+            };
+            leg.audioEl.autoplay = true;
+            leg.audioEl.playsInline = true;
+            callState.extraLegs.push(leg);
+            renderExtraCallParticipants();
+            waToast(`${wl('callConnectingPeer')} ${leg.peerName}`);
+
+            const pc = new RTCPeerConnection(rtcConfig);
+            leg.pc = pc;
+            callState.localStream.getTracks().forEach(track => pc.addTrack(track, callState.localStream));
+
+            pc.ontrack = (event) => {
+                if (event.streams[0]) {
+                    leg.audioEl.srcObject = event.streams[0];
+                    leg.audioEl.play().catch(() => {});
+                    applySpeakerMode(callState.speakerOn);
+                }
+            };
+
+            const callRef = await addDoc(collection(chatDb, "calls"), {
+                callerId: currentUserObj.uid,
+                callerName: currentUserObj.name || "User",
+                callerPhotoUrl: currentUserObj.photoUrl || null,
+                callerEmail: (currentUserObj.email || "").trim().toLowerCase(),
+                isAdminCall: isAdminAccount(),
+                calleeId: peerUser.uid,
+                status: "ringing",
+                createdAtMs: Date.now()
+            });
+            leg.callId = callRef.id;
+
+            const callerCandidatesCol = collection(chatDb, "calls", callRef.id, "callerCandidates");
+            pc.onicecandidate = (event) => {
+                if (event.candidate) {
+                    addDoc(callerCandidatesCol, event.candidate.toJSON()).catch(() => {});
+                }
+            };
+
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            await updateDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
+
+            let answerApplied = false;
+            leg.unsubDoc = onSnapshot(callRef, async (snap) => {
+                if (!snap.exists()) return;
+                const d = snap.data();
+                if (d.answer && !answerApplied && pc.signalingState !== "closed") {
+                    answerApplied = true;
+                    await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
+                    leg.statusText = "Connected";
+                    renderExtraCallParticipants();
+                }
+                if (d.status === "declined" || d.status === "ended" || d.status === "missed") {
+                    if (leg.unsubDoc) { try { leg.unsubDoc(); } catch (e) {} }
+                    if (leg.unsubCand) { try { leg.unsubCand(); } catch (e) {} }
+                    if (leg.pc) { try { leg.pc.close(); } catch (e) {} }
+                    leg.audioEl.srcObject = null;
+                    callState.extraLegs = callState.extraLegs.filter(x => x !== leg);
+                    renderExtraCallParticipants();
+                }
+            });
+
+            const calleeCandidatesCol = collection(chatDb, "calls", callRef.id, "calleeCandidates");
+            leg.unsubCand = onSnapshot(calleeCandidatesCol, (snap) => {
+                snap.docChanges().forEach((change) => {
+                    if (change.type === "added" && pc.signalingState !== "closed") {
+                        pc.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(() => {});
+                    }
+                });
+            });
+        }
+
         async function cleanupCallResources() {
             stopRingtone();
             if (callState.timerInterval) { clearInterval(callState.timerInterval); callState.timerInterval = null; }
             if (callState.unsubCallDoc) { try { callState.unsubCallDoc(); } catch (e) {} callState.unsubCallDoc = null; }
             if (callState.unsubCandidates) { try { callState.unsubCandidates(); } catch (e) {} callState.unsubCandidates = null; }
             if (callState.pc) { try { callState.pc.close(); } catch (e) {} callState.pc = null; }
+
+            for (const leg of callState.extraLegs) {
+                if (leg.callId) {
+                    updateDoc(doc(chatDb, "calls", leg.callId), { status: "ended", endedAt: Date.now() }).catch(() => {});
+                }
+                if (leg.unsubDoc) { try { leg.unsubDoc(); } catch (e) {} }
+                if (leg.unsubCand) { try { leg.unsubCand(); } catch (e) {} }
+                if (leg.pc) { try { leg.pc.close(); } catch (e) {} }
+                if (leg.audioEl) leg.audioEl.srcObject = null;
+            }
+            callState.extraLegs = [];
+            renderExtraCallParticipants();
+
             if (callState.localStream) {
                 callState.localStream.getTracks().forEach(t => t.stop());
                 callState.localStream = null;
@@ -1538,6 +1857,7 @@
             callState.role = null;
             callState.peerUid = null;
             callState.muted = false;
+            callState.speakerOn = false;
             callState.connectedAt = 0;
         }
 
@@ -1572,7 +1892,7 @@
                 waToast(wl('friendReqNotAllowed'));
                 return;
             }
-            const peerUser = getChatUser(activeChatFriendUid);
+            const peerUser = await resolvePeerProfile(activeChatFriendUid, null, null);
             if (!peerUser || peerUser.deleted) return;
 
             let stream;
@@ -1601,12 +1921,14 @@
                 if (audioEl && event.streams[0]) {
                     audioEl.srcObject = event.streams[0];
                     audioEl.play().catch(() => {});
+                    applySpeakerMode(callState.speakerOn);
                 }
             };
 
             const callRef = await addDoc(collection(chatDb, "calls"), {
                 callerId: currentUserObj.uid,
                 callerName: currentUserObj.name || "User",
+                callerPhotoUrl: currentUserObj.photoUrl || null,
                 callerEmail: (currentUserObj.email || "").trim().toLowerCase(),
                 isAdminCall: isAdminAccount(),
                 calleeId: activeChatFriendUid,
@@ -1676,7 +1998,7 @@
             if (unsubscribeIncomingCalls) unsubscribeIncomingCalls();
             const q = query(collection(chatDb, "calls"), where("calleeId", "==", currentUserObj.uid), where("status", "==", "ringing"));
             unsubscribeIncomingCalls = onSnapshot(q, (snapshot) => {
-                snapshot.docChanges().forEach((change) => {
+                snapshot.docChanges().forEach(async (change) => {
                     if (change.type === "added") {
                         const d = change.doc.data();
                         if ((Date.now() - (d.createdAtMs || 0)) > 45000) return;
@@ -1700,7 +2022,7 @@
                         callState.callId = change.doc.id;
                         callState.peerUid = d.callerId;
 
-                        const callerUser = getChatUser(d.callerId) || { uid: d.callerId, name: d.callerName || wl('waUser'), photoUrl: null };
+                        const callerUser = await resolvePeerProfile(d.callerId, d.callerName, d.callerPhotoUrl);
                         showCallUI(callerUser, fromAdmin ? wl('callConnecting') : wl('callIncoming'), !fromAdmin);
 
                         callState.unsubCallDoc = onSnapshot(doc(chatDb, "calls", change.doc.id), async (snap) => {
@@ -1750,6 +2072,7 @@
                 if (audioEl && event.streams[0]) {
                     audioEl.srcObject = event.streams[0];
                     audioEl.play().catch(() => {});
+                    applySpeakerMode(callState.speakerOn);
                 }
             };
 
