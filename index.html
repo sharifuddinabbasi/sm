@@ -819,7 +819,9 @@
             updateDoc,
             arrayUnion,
             arrayRemove,
-            serverTimestamp
+            serverTimestamp,
+            enableNetwork,
+            disableNetwork
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         if ("serviceWorker" in navigator) {
@@ -908,17 +910,30 @@
                 if (chatAuth.currentUser && chatAuth.currentUser.uid === user.uid) return;
                 if (chatAuth.currentUser) await signOut(chatAuth);
                 const idToken = await user.getIdToken();
-                const res = await fetch(PUSH_SCRIPT_URL, {
-                    method: "POST",
-                    redirect: "follow",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ action: "chat_token", idToken: idToken })
-                });
-                const j = JSON.parse(await res.text());
+                const aborter = new AbortController();
+                const abortTimer = setTimeout(() => aborter.abort(), 25000);
+                let j;
+                try {
+                    const res = await fetch(PUSH_SCRIPT_URL, {
+                        method: "POST",
+                        redirect: "follow",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({ action: "chat_token", idToken: idToken }),
+                        signal: aborter.signal
+                    });
+                    j = JSON.parse(await res.text());
+                } finally {
+                    clearTimeout(abortTimer);
+                }
                 if (j.status !== "success" || !j.token) throw new Error(j.message || "chat login failed");
                 if (!auth.currentUser || auth.currentUser.uid !== user.uid) throw new Error('signed out');
                 await signInWithCustomToken(chatAuth, j.token);
-            })().finally(() => { if (chatAuthJob === job) chatAuthJob = null; });
+            })();
+            let jobTimer = null;
+            job.promise = Promise.race([
+                job.promise,
+                new Promise((_, reject) => { jobTimer = setTimeout(() => reject(new Error('chat login timeout')), 30000); })
+            ]).finally(() => { clearTimeout(jobTimer); if (chatAuthJob === job) chatAuthJob = null; });
             chatAuthJob = job;
             return job.promise;
         }
@@ -989,6 +1004,7 @@
                 callDeclined: "Call Declined",
                 callBusy: "User is on another call",
                 callMicErr: "Microphone permission required for voice call",
+                netRetry: "Connection problem. Please try again.",
                 callLogOut: "📞 Outgoing voice call",
                 callLogIn: "📞 Incoming voice call",
                 callLogMissed: "📵 Missed voice call",
@@ -1105,6 +1121,7 @@
                 callDeclined: "ڪال رد ڪئي وئي",
                 callBusy: "صارف ٻي ڪال تي مصروف آهي",
                 callMicErr: "وائس ڪال لاءِ مائيڪروفون جي اجازت ضروري آهي",
+                netRetry: "ڪنيڪشن ۾ مسئلو آهي. ٻيهر ڪوشش ڪريو.",
                 callLogOut: "📞 وائس ڪال ڪئي وئي",
                 callLogIn: "📞 آيل وائس ڪال",
                 callLogMissed: "📵 مس ٿيل وائس ڪال",
@@ -1516,12 +1533,133 @@
 
         function startPresenceHeartbeat() {}
 
+        // ================= PUSH NOTIFICATION REGISTRATION =================
+        // Web Push public key of the sindhi-message project
+        const CHAT_VAPID_KEY = "BCt-sIha4LK3TnOMb5QZrrxuIKOHTZWOUNxBABYqLnqg37WC5geItxvpO6OWqp1f7-ZCSrjQqdk-fdOKEXxDVjc";
+        let pushStarted = false;
+        let myProfileToken = null;
+        let deviceToken = null;
+        let permissionTapWaiting = false;
+
+        function setupPush() {
+            if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+            if (Notification.permission === "granted") { registerPush(); return; }
+            if (Notification.permission !== "default" || permissionTapWaiting) return;
+            // Browsers only show the permission box after a tap
+            permissionTapWaiting = true;
+            document.addEventListener("click", () => {
+                permissionTapWaiting = false;
+                Promise.resolve(Notification.requestPermission()).then((p) => { if (p === "granted") registerPush(); }).catch(() => {});
+            }, { once: true, capture: true });
+        }
+
+        async function registerPush() {
+            if (!currentUserObj) return;
+            const uid = currentUserObj.uid;
+            try {
+                const m = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js");
+                if (!(await m.isSupported())) return;
+                const reg = await navigator.serviceWorker.ready;
+
+                // Drop a subscription made earlier with a different key
+                const sub = await reg.pushManager.getSubscription();
+                const oldKey = sub && sub.options && sub.options.applicationServerKey;
+                if (oldKey) {
+                    const oldKeyText = btoa(String.fromCharCode(...new Uint8Array(oldKey))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+                    if (oldKeyText !== CHAT_VAPID_KEY) await sub.unsubscribe();
+                }
+
+                const token = await m.getToken(m.getMessaging(chatApp), { vapidKey: CHAT_VAPID_KEY, serviceWorkerRegistration: reg });
+                if (!token || !currentUserObj || currentUserObj.uid !== uid) return;
+                deviceToken = token;
+                if (token === myProfileToken) return; // already saved, no extra Firebase write
+                await setDoc(doc(db, "users", uid), { lastFcmToken: token, fcmTokens: [token] }, { merge: true });
+            } catch (e) {
+                console.warn("push registration failed", e);
+                pushStarted = false;
+            }
+        }
+        // ==================================================================
+
+        // ================= AUTO RECONNECT (reload ki zaroorat nahi) =================
+        let chatRetryTimer = null;
+        let chatRetryDelay = 2000;
+        let reconnectJob = null;
+        let hiddenAt = 0;
+
+        // Starts only the listeners that are not running, so healthy ones are not re-read.
+        function startChatListeners() {
+            if (!currentUserObj) return;
+            clearTimeout(chatRetryTimer);
+            chatRetryTimer = null;
+            const uid = currentUserObj.uid;
+            ensureChatAuth().then(() => {
+                if (!currentUserObj || currentUserObj.uid !== uid) return;
+                if (!unsubscribeMessages) listenToMessages();
+                if (!unsubscribeIncomingCalls) listenToIncomingCalls();
+            }).catch(() => scheduleChatRetry());
+        }
+
+        function scheduleChatRetry() {
+            if (!currentUserObj || chatRetryTimer) return;
+            chatRetryTimer = setTimeout(() => {
+                chatRetryTimer = null;
+                if (!unsubscribeUsers) listenToAllUsers();
+                if (!unsubscribeMyProfile) listenToMyProfile();
+                startChatListeners();
+            }, chatRetryDelay);
+            chatRetryDelay = Math.min(chatRetryDelay * 2, 60000);
+        }
+
+        function stopAllListeners() {
+            clearTimeout(chatRetryTimer);
+            chatRetryTimer = null;
+            chatRetryDelay = 2000;
+            pushStarted = false;
+            myProfileToken = null;
+            if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
+            if (unsubscribeMyProfile) { unsubscribeMyProfile(); unsubscribeMyProfile = null; }
+            if (unsubscribeMessages) { unsubscribeMessages(); unsubscribeMessages = null; }
+            if (unsubscribeIncomingCalls) { unsubscribeIncomingCalls(); unsubscribeIncomingCalls = null; }
+        }
+
+        // Opens a fresh Firestore connection; queued writes are kept and sent.
+        function reconnectFirebase() {
+            if (!currentUserObj) return;
+            chatRetryDelay = 2000;
+            if (!callState.active && !reconnectJob) {
+                reconnectJob = Promise.all([db, chatDb].map(d =>
+                    disableNetwork(d).catch(() => {}).then(() => enableNetwork(d)).catch(() => {})
+                )).finally(() => { reconnectJob = null; });
+            }
+            if (!unsubscribeUsers) listenToAllUsers();
+            if (!unsubscribeMyProfile) listenToMyProfile();
+            startChatListeners();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'visible') { hiddenAt = Date.now(); return; }
+            const away = hiddenAt ? Date.now() - hiddenAt : 0;
+            hiddenAt = 0;
+            if (away > 15000) reconnectFirebase();
+            else startChatListeners();
+            if (activeChatFriendUid) markFriendMessagesAsRead(activeChatFriendUid);
+        });
+        window.addEventListener('online', () => reconnectFirebase());
+        window.addEventListener('pageshow', (e) => { if (e.persisted) reconnectFirebase(); });
+        // ============================================================================
+
         window.logoutUser = async function() {
             endVoiceCall(false);
-            if (unsubscribeUsers) unsubscribeUsers();
-            if (unsubscribeMyProfile) unsubscribeMyProfile();
-            if (unsubscribeMessages) unsubscribeMessages();
-            if (unsubscribeIncomingCalls) unsubscribeIncomingCalls();
+            // Stop this phone receiving this account's notifications
+            if (currentUserObj && deviceToken && deviceToken === myProfileToken) {
+                await Promise.race([
+                    setDoc(doc(db, "users", currentUserObj.uid), { lastFcmToken: null, fcmTokens: [] }, { merge: true }).catch(() => {}),
+                    new Promise(resolve => setTimeout(resolve, 3000))
+                ]);
+            }
+            stopAllListeners();
+            currentUserObj = null;
             activeChatFriendUid = null;
             allMyMessages = [];
             await signOut(chatAuth).catch(() => {});
@@ -1557,14 +1695,13 @@
                 hideInitialLoader();
 
                 startPresenceHeartbeat();
+                stopAllListeners();
                 listenToMyProfile();
                 listenToAllUsers();
-                ensureChatAuth().then(() => {
-                    listenToMessages();
-                    listenToIncomingCalls();
-                }).catch(() => {});
+                startChatListeners();
                 backToChatFriendsList(true);
             } else {
+                stopAllListeners();
                 currentUserObj = null;
                 document.getElementById('messages-app-section').classList.add('hidden');
                 document.getElementById('auth-section').classList.remove('hidden');
@@ -1880,7 +2017,7 @@
             const durSec = wasConnected ? Math.max(1, Math.floor((Date.now() - callState.connectedAt) / 1000)) : 0;
 
             if (notifyPeer && cId) {
-                await updateDoc(doc(chatDb, "calls", cId), {
+                updateDoc(doc(chatDb, "calls", cId), {
                     status: wasConnected ? "ended" : (role === "callee" ? "declined" : "missed"),
                     endedAt: Date.now()
                 }).catch(() => {});
@@ -1914,7 +2051,15 @@
                 return;
             }
 
-            await ensureChatAuth();
+            try {
+                await ensureChatAuth();
+            } catch (e) {
+                stream.getTracks().forEach(t => t.stop());
+                waToast(wl('netRetry'));
+                startChatListeners();
+                return;
+            }
+            if (callState.active) { stream.getTracks().forEach(t => t.stop()); return; }
             callState.active = true;
             callState.role = 'caller';
             callState.peerUid = activeChatFriendUid;
@@ -1937,7 +2082,9 @@
                 }
             };
 
-            const callRef = await addDoc(collection(chatDb, "calls"), {
+            let callRef;
+            try {
+            callRef = await addDoc(collection(chatDb, "calls"), {
                 callerId: currentUserObj.uid,
                 callerName: currentUserObj.name || "User",
                 callerPhotoUrl: currentUserObj.photoUrl || null,
@@ -1948,6 +2095,11 @@
                 status: "ringing",
                 createdAtMs: Date.now()
             });
+            // Call was cancelled while waiting for the network
+            if (callState.pc !== pc) {
+                updateDoc(callRef, { status: "missed", endedAt: Date.now() }).catch(() => {});
+                return;
+            }
             callState.callId = callRef.id;
 
             const callerCandidatesCol = collection(chatDb, "calls", callRef.id, "callerCandidates");
@@ -1960,6 +2112,15 @@
             const offer = await pc.createOffer();
             await pc.setLocalDescription(offer);
             await updateDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
+            if (callState.pc !== pc) return;
+            } catch (e) {
+                console.warn(e);
+                if (callState.pc === pc) {
+                    waToast(wl('netRetry'));
+                    await endVoiceCall(false);
+                }
+                return;
+            }
 
             // Send Push Service ping & check response immediately at call time
             const rData = allUsersList.find(u => u.uid === activeChatFriendUid);
@@ -2050,6 +2211,8 @@
                     if (change.type === "added") {
                         const d = change.doc.data();
                         if ((Date.now() - (d.createdAtMs || 0)) > 45000) return;
+                        // A restarted listener can report the call already on screen again.
+                        if (callState.callId === change.doc.id) return;
 
                         const fromAdmin = Boolean(
                             d.isAdminCall === true ||
@@ -2091,6 +2254,10 @@
                         startRingtone(true);
                     }
                 });
+            }, (err) => {
+                console.warn(err);
+                unsubscribeIncomingCalls = null;
+                scheduleChatRetry();
             });
         }
 
@@ -2163,6 +2330,8 @@
             unsubscribeMyProfile = onSnapshot(doc(db, "users", currentUserObj.uid), (docSnap) => {
                 if (!docSnap.exists()) return;
                 const d = docSnap.data();
+                myProfileToken = d.lastFcmToken || null;
+                if (!pushStarted) { pushStarted = true; setupPush(); }
                 if (d.name) currentUserObj.name = d.name;
                 currentUserObj.photoUrl = d.photoUrl || null;
                 myFriendsList = Array.isArray(d.friends) ? d.friends : [];
@@ -2173,6 +2342,10 @@
                 } else if (!activeChatFriendUid) {
                     renderChatFriendsList();
                 }
+            }, (err) => {
+                console.warn(err);
+                unsubscribeMyProfile = null;
+                scheduleChatRetry();
             });
         }
 
@@ -2192,6 +2365,10 @@
                 } else if (!activeChatFriendUid) {
                     renderChatFriendsList();
                 }
+            }, (err) => {
+                console.warn(err);
+                unsubscribeUsers = null;
+                scheduleChatRetry();
             });
         }
 
@@ -2337,6 +2514,10 @@
                 } else {
                     renderChatFriendsList();
                 }
+            }, (err) => {
+                console.warn(err);
+                unsubscribeMessages = null;
+                scheduleChatRetry();
             });
         }
 
@@ -2684,8 +2865,19 @@
             if (replyingTo) {
                 extra.replyTo = { id: replyingTo.id, text: String(replyingTo.text || '').slice(0, 200), senderId: replyingTo.senderId };
             }
+            const toUid = activeChatFriendUid;
             clearReply();
-            await sendMessageCore(activeChatFriendUid, text, extra);
+            try {
+                await sendMessageCore(toUid, text, extra);
+            } catch (err) {
+                console.warn(err);
+                if (activeChatFriendUid === toUid && !input.value) {
+                    input.value = text;
+                    waUpdateSendMic();
+                }
+                waToast(wl('netRetry'));
+                startChatListeners();
+            }
         };
 
         function waToast(text) {
