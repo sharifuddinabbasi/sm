@@ -1533,6 +1533,33 @@
 
         function startPresenceHeartbeat() {}
 
+        // True when the Apps Script reports that the push was accepted for the phone
+        function pushAccepted(j) {
+            if (!j) return false;
+            return j.status === "success" || (j.status === "sent" &&
+                ((Array.isArray(j.codes) && j.codes.includes(200)) || (Array.isArray(j.results) && j.results.some(x => x && x.code === 200))));
+        }
+
+        // Removes this app's notifications from the status bar
+        async function closeNotifications() {
+            if (document.visibilityState !== 'visible' || !("serviceWorker" in navigator)) return;
+            try {
+                const reg = await navigator.serviceWorker.ready;
+                (await reg.getNotifications()).forEach(n => n.close());
+            } catch (e) {}
+        }
+
+        function closeNotificationsIfAllRead() {
+            if (!currentUserObj) return;
+            if (allMyMessages.some(m => m.receiverId === currentUserObj.uid && !m.read)) return;
+            closeNotifications();
+        }
+
+        // A notification can arrive just after the message was already read on screen
+        navigator.serviceWorker?.addEventListener?.('message', (e) => {
+            if (e.data && e.data.type === 'push-shown') setTimeout(closeNotificationsIfAllRead, 2500);
+        });
+
         // ================= PUSH NOTIFICATION REGISTRATION =================
         // Web Push public key of the sindhi-world-book project (the Apps Script sends push from there)
         const PUSH_VAPID_KEY = "BIzEz16losQI06LKI5ZVl4l3eWpvj3JrX6yuweJ8ce6sfnlb1y7wSDlk0WhrfGeIyj8HqMuKOuRdSl_vxJpeIgM";
@@ -1644,6 +1671,7 @@
             if (away > 15000) reconnectFirebase();
             else startChatListeners();
             if (activeChatFriendUid) markFriendMessagesAsRead(activeChatFriendUid);
+            closeNotificationsIfAllRead();
         });
         window.addEventListener('online', () => reconnectFirebase());
         window.addEventListener('pageshow', (e) => { if (e.persisted) reconnectFirebase(); });
@@ -2140,9 +2168,7 @@
                 }).then(r => r.text()).then(txt => {
                     try {
                         const j = JSON.parse(txt);
-                        const pushSent = j.status === "success" || (j.status === "sent" &&
-                            ((Array.isArray(j.codes) && j.codes.includes(200)) || (Array.isArray(j.results) && j.results.some(x => x && x.code === 200))));
-                        if (!pushSent && !peerIsOnline && callState.active && callState.connectedAt === 0) {
+                        if (!pushAccepted(j) && !peerIsOnline && callState.active && callState.connectedAt === 0) {
                             document.getElementById('call-status-text').innerText = wl('callUserOffline');
                         }
                     } catch (e) {}
@@ -2516,6 +2542,7 @@
                 } else {
                     renderChatFriendsList();
                 }
+                if (!snapshot.metadata?.fromCache) closeNotificationsIfAllRead();
             }, (err) => {
                 console.warn(err);
                 unsubscribeMessages = null;
@@ -2526,6 +2553,7 @@
         async function markFriendMessagesAsRead(friendUid) {
             if (!friendUid || !currentUserObj || document.visibilityState !== 'visible') return;
             const unread = allMyMessages.filter(m => m.senderId === friendUid && m.receiverId === currentUserObj.uid && !m.read);
+            if (unread.length) closeNotifications();
             for (const msg of unread) {
                 await updateDoc(doc(chatDb, "messages", msg.id), {
                     delivered: true,
@@ -2846,6 +2874,11 @@
                         senderName: currentUserObj.name || "Sindhi Messenger",
                         messageText: text
                     })
+                }).then(r => r.text()).then(txt => {
+                    // Notification reached the receiver's phone service: show the double tick
+                    if (pushAccepted(JSON.parse(txt))) {
+                        return updateDoc(msgDocRef, { delivered: true, deliveredAt: Date.now() });
+                    }
                 }).catch(() => {});
             }
             return msgDocRef;

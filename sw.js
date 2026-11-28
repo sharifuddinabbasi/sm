@@ -1,4 +1,4 @@
-const CACHE = "swb-messages-v3";
+const CACHE = "swb-messages-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.png", "./icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
@@ -22,7 +22,8 @@ self.addEventListener("push", e => {
     badge: "./icon-192.png",
     tag: data.data?.callId || "sindhi-msg",
     renotify: true
-  }));
+  }).then(() => clients.matchAll({ type: "window", includeUncontrolled: true }))
+    .then(list => list.forEach(c => c.postMessage({ type: "push-shown" }))));
 });
 
 self.addEventListener("notificationclick", e => {
