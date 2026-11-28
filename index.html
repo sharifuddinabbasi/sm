@@ -979,7 +979,10 @@
                 callSpeakerOff: "Speaker Off",
                 callConnectingPeer: "Adding to call:",
                 callCalling: "Calling...",
+                callCallingShort: "Calling...",
                 callRinging: "Ringing...",
+                callUserOffline: "User is Offline",
+                callNoAnswer: "No answer",
                 callIncoming: "Incoming Voice Call...",
                 callConnecting: "Connecting...",
                 callEnded: "Call Ended",
@@ -1092,7 +1095,10 @@
                 callSpeakerOff: "اسپيڪر آف",
                 callConnectingPeer: "ڪال ۾ شامل ڪيو پيو وڃي:",
                 callCalling: "ڪال ملائي پئي وڃي...",
+                callCallingShort: "ڪال ملائي پئي وڃي...",
                 callRinging: "گهنٽي وڄي رهي آهي...",
+                callUserOffline: "صارف آف لائن آهي",
+                callNoAnswer: "ڪال نه کنئي وئي",
                 callIncoming: "وائس ڪال اچي رهي آهي...",
                 callConnecting: "ڳنڍجي رهيو آهي...",
                 callEnded: "ڪال ختم ٿي وئي",
@@ -1508,6 +1514,8 @@
             }
         };
 
+        function startPresenceHeartbeat() {}
+
         window.logoutUser = async function() {
             endVoiceCall(false);
             if (unsubscribeUsers) unsubscribeUsers();
@@ -1548,6 +1556,7 @@
                 document.getElementById('messages-app-section').classList.remove('hidden');
                 hideInitialLoader();
 
+                startPresenceHeartbeat();
                 listenToMyProfile();
                 listenToAllUsers();
                 ensureChatAuth().then(() => {
@@ -1582,6 +1591,7 @@
             unsubCandidates: null,
             extraLegs: [],
             timerInterval: null,
+            ringTimeout: null,
             connectedAt: 0,
             ringAudioCtx: null,
             ringInterval: null
@@ -1829,6 +1839,7 @@
 
         async function cleanupCallResources() {
             stopRingtone();
+            if (callState.ringTimeout) { clearTimeout(callState.ringTimeout); callState.ringTimeout = null; }
             if (callState.timerInterval) { clearInterval(callState.timerInterval); callState.timerInterval = null; }
             if (callState.unsubCallDoc) { try { callState.unsubCallDoc(); } catch (e) {} callState.unsubCallDoc = null; }
             if (callState.unsubCandidates) { try { callState.unsubCandidates(); } catch (e) {} callState.unsubCandidates = null; }
@@ -1909,7 +1920,8 @@
             callState.peerUid = activeChatFriendUid;
             callState.localStream = stream;
 
-            showCallUI(peerUser, wl('callCalling'), false);
+            let peerIsOnline = false;
+            showCallUI(peerUser, wl('callCallingShort'), false);
             startRingtone(false);
 
             const pc = new RTCPeerConnection(rtcConfig);
@@ -1932,6 +1944,7 @@
                 callerEmail: (currentUserObj.email || "").trim().toLowerCase(),
                 isAdminCall: isAdminAccount(),
                 calleeId: activeChatFriendUid,
+                ringingAck: false,
                 status: "ringing",
                 createdAtMs: Date.now()
             });
@@ -1948,6 +1961,7 @@
             await pc.setLocalDescription(offer);
             await updateDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
 
+            // Send Push Service ping & check response immediately at call time
             const rData = allUsersList.find(u => u.uid === activeChatFriendUid);
             const rawTokens = rData?.lastFcmToken ? [rData.lastFcmToken] : (Array.isArray(rData?.fcmTokens) ? rData.fcmTokens.slice(-1) : []);
             if (rawTokens.length > 0) {
@@ -1957,24 +1971,58 @@
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify({
                         action: "send_fcm_push",
+                        callId: callRef.id,
                         tokens: rawTokens,
                         senderName: currentUserObj.name || "Sindhi Messenger",
                         messageText: "📞 Incoming Voice Call..."
                     })
+                }).then(r => r.text()).then(txt => {
+                    try {
+                        const j = JSON.parse(txt);
+                        if (j.status !== "success" && !peerIsOnline && callState.active && callState.connectedAt === 0) {
+                            document.getElementById('call-status-text').innerText = wl('callUserOffline');
+                        }
+                    } catch (e) {}
                 }).catch(() => {});
             }
+
+            // Fast 6-second check: if receiver's app/push has not acknowledged ringingAck, mark User is Offline
+            const fastOfflineCheck = setTimeout(() => {
+                if (callState.active && callState.role === 'caller' && !peerIsOnline && callState.connectedAt === 0) {
+                    document.getElementById('call-status-text').innerText = wl('callUserOffline');
+                    waToast(wl('callUserOffline'));
+                }
+            }, 6000);
+
+            // Auto-timeout at 30 seconds if still offline or unanswered
+            callState.ringTimeout = setTimeout(() => {
+                clearTimeout(fastOfflineCheck);
+                if (callState.active && callState.role === 'caller' && callState.connectedAt === 0) {
+                    document.getElementById('call-status-text').innerText = peerIsOnline ? wl('callNoAnswer') : wl('callUserOffline');
+                    setTimeout(() => endVoiceCall(true), 1200);
+                }
+            }, 30000);
 
             let answerApplied = false;
             callState.unsubCallDoc = onSnapshot(callRef, async (snap) => {
                 if (!snap.exists()) return;
                 const d = snap.data();
+
+                // Receiver's device confirmed receipt -> switch from Calling (offline) to Ringing!
+                if (d.ringingAck === true && !answerApplied && callState.connectedAt === 0) {
+                    peerIsOnline = true;
+                    document.getElementById('call-status-text').innerText = wl('callRinging');
+                }
+
                 if (d.answer && !answerApplied && pc.signalingState !== "closed") {
                     answerApplied = true;
+                    if (callState.ringTimeout) { clearTimeout(callState.ringTimeout); callState.ringTimeout = null; }
                     stopRingtone();
                     await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
                     startCallDurationTimer();
                 }
                 if (d.status === "declined" || d.status === "ended" || d.status === "missed") {
+                    if (callState.ringTimeout) { clearTimeout(callState.ringTimeout); callState.ringTimeout = null; }
                     document.getElementById('call-status-text').innerText = d.status === "declined" ? wl('callDeclined') : wl('callEnded');
                     setTimeout(async () => {
                         await cleanupCallResources();
@@ -2022,8 +2070,11 @@
                         callState.callId = change.doc.id;
                         callState.peerUid = d.callerId;
 
+                        // Acknowledge to caller that receiver is online and phone is ringing
+                        updateDoc(doc(chatDb, "calls", change.doc.id), { ringingAck: true }).catch(() => {});
+
                         const callerUser = await resolvePeerProfile(d.callerId, d.callerName, d.callerPhotoUrl);
-                        showCallUI(callerUser, fromAdmin ? wl('callConnecting') : wl('callIncoming'), !fromAdmin);
+                        showCallUI(callerUser, wl('callIncoming'), true);
 
                         callState.unsubCallDoc = onSnapshot(doc(chatDb, "calls", change.doc.id), async (snap) => {
                             if (!snap.exists()) return;
@@ -2037,11 +2088,7 @@
                             }
                         });
 
-                        if (fromAdmin) {
-                            acceptIncomingCall();
-                        } else {
-                            startRingtone(true);
-                        }
+                        startRingtone(true);
                     }
                 });
             });
